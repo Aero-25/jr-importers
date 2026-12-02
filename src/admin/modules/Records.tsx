@@ -47,6 +47,36 @@ import { PdfActions } from '../components/PdfActions';
 import { RECORD_SPECS, type FieldSpec, type RecordSpec } from './recordSpecs';
 
 type AnyRow = Record<string, unknown>;
+
+/**
+ * A new document opened already filled in, and the quote it came from.
+ * Nothing is written until the person presses Create: an invoice is numbered
+ * out of a gapless series and can never be deleted, so one must not exist
+ * merely because a button was pressed and the screen then closed.
+ */
+interface NewDraft {
+  values: AnyRow;
+  fromQuote?: { id: number; number: string | null };
+}
+
+/** The invoice a quote becomes: same customer, same lines, today's date. */
+function invoiceDraftFromQuote(quote: QuoteRow): NewDraft {
+  const q = quote as unknown as AnyRow;
+  const number = (q.quote_number as string | null) ?? null;
+  const quoteNotes = String(q.notes ?? '').trim();
+  return {
+    values: {
+      customer_id: q.customer_id ?? null,
+      customer_name: q.customer_name ?? '',
+      customer_email: q.customer_email ?? '',
+      items: Array.isArray(q.items) ? (q.items as LineItem[]).map((line) => ({ ...line })) : [],
+      charge_vat: q.charge_vat !== false,
+      notes: [number ? `As quoted on ${number}.` : '', quoteNotes].filter(Boolean).join(' '),
+    },
+    fromQuote: { id: Number(q.id), number },
+  };
+}
+
 type Resource = ReturnType<typeof createResource>;
 
 /**
@@ -83,6 +113,7 @@ function RecordsModule({ spec }: { spec: RecordSpec }) {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(0);
   const [editing, setEditing] = useState<AnyRow | 'new' | null>(null);
+  const [draft, setDraft] = useState<NewDraft | null>(null);
 
   // Another screen can hand over a record to open — the job card that just
   // raised its invoice sends the person here with ?open=<id>. Read once,
@@ -100,6 +131,24 @@ function RecordsModule({ spec }: { spec: RecordSpec }) {
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openId, spec.table]);
+
+  // A quote being converted lands here with ?fromQuote=<id>: the new invoice
+  // opens filled in from it, unsaved, so the PO and IMEIs can be added first.
+  const fromQuoteId = spec.table === 'invoices' ? params.get('fromQuote') : null;
+  useEffect(() => {
+    if (!fromQuoteId) return;
+    let cancelled = false;
+    void supabase.from('quotes').select('*').eq('id', Number(fromQuoteId)).maybeSingle().then(({ data }) => {
+      if (cancelled) return;
+      if (data) {
+        setDraft(invoiceDraftFromQuote(data as QuoteRow));
+        setEditing('new');
+      }
+      setParams((current) => { current.delete('fromQuote'); return current; }, { replace: true });
+    });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fromQuoteId]);
 
   // Filtering changes what "page 3" means, so it starts again from the top.
   function searchFor(term: string) {
@@ -191,7 +240,12 @@ function RecordsModule({ spec }: { spec: RecordSpec }) {
       </div>
 
       {editing && (
-        <RecordDialog spec={spec} record={editing} onClose={() => setEditing(null)} />
+        <RecordDialog
+          spec={spec}
+          record={editing}
+          draft={editing === 'new' ? draft : null}
+          onClose={() => { setEditing(null); setDraft(null); }}
+        />
       )}
     </>
   );
@@ -256,13 +310,17 @@ function toneForStatus(status: string) {
 function RecordDialog({
   spec,
   record,
+  draft = null,
   onClose,
 }: {
   spec: RecordSpec;
   record: AnyRow | 'new';
+  draft?: NewDraft | null;
   onClose: () => void;
 }) {
   const toast = useToast();
+  const navigate = useNavigate();
+  const prefill = draft?.values ?? null;
   const qc = useQueryClient();
   const resource = spec.resource as unknown as Resource;
   const create = resource.useCreate();
@@ -275,11 +333,10 @@ function RecordDialog({
 
   // Document lines, for specs that carry them. Prices are VAT-inclusive, so
   // the money fields are derived here and never typed.
-  const [items, setItems] = useState<LineItem[]>(() =>
-    !isNew && spec.lineItems && Array.isArray((record as AnyRow).items)
-      ? ((record as AnyRow).items as LineItem[])
-      : [],
-  );
+  const [items, setItems] = useState<LineItem[]>(() => {
+    const source = isNew ? prefill : (record as AnyRow);
+    return spec.lineItems && source && Array.isArray(source.items) ? (source.items as LineItem[]) : [];
+  });
   // A repair picked onto this document. The customer comes across only when
   // the invoice has none yet — picking a job card onto an account invoice
   // must not overwrite the account — and the PARTS line is added once.
@@ -304,7 +361,7 @@ function RecordDialog({
   // out of the total regardless, printing tax that was never charged. Anything
   // raised before the column existed, and everything from the till, charges VAT.
   const [chargeVat, setChargeVat] = useState<boolean>(
-    () => isNew || (record as AnyRow).charge_vat !== false,
+    () => (isNew ? prefill?.charge_vat !== false : (record as AnyRow).charge_vat !== false),
   );
 
   const itemTotals = useMemo(() => {
@@ -318,7 +375,14 @@ function RecordDialog({
   const [form, setForm] = useState<Record<string, unknown>>(() => {
     const initial: Record<string, unknown> = {};
     for (const field of spec.fields) {
-      const raw = isNew ? undefined : record[field.key];
+      const raw = isNew ? prefill?.[field.key] : record[field.key];
+      // The columns a control writes beside its own, such as the customer's
+      // id, come across too, or a converted quote would lose its account link.
+      if (isNew && prefill) {
+        for (const extra of field.extraKeys ?? []) {
+          if (prefill[extra] != null) initial[extra] = prefill[extra];
+        }
+      }
       initial[field.key] =
         field.type === 'checkbox'
           ? (raw ?? field.defaultChecked ?? false)
@@ -408,6 +472,14 @@ function RecordDialog({
       if (isNew) {
         await create.mutateAsync(values as never);
         toast.success(`${spec.title.replace(/s$/, '')} created`);
+        if (draft?.fromQuote) {
+          const { error } = await supabase
+            .from('quotes')
+            .update({ status: 'converted' })
+            .eq('id', draft.fromQuote.id);
+          if (error) toast.warn(`Invoice saved, but ${draft.fromQuote.number ?? 'the quote'} was not marked converted`, error.message);
+          void qc.invalidateQueries({ queryKey: keys.table('quotes') });
+        }
       } else {
         await update.mutateAsync({ id: record.id as string | number, values: values as never });
         toast.success('Saved');
@@ -462,7 +534,13 @@ function RecordDialog({
       <Modal
         open
         onClose={onClose}
-        title={isNew ? `New ${spec.title.replace(/s$/, '').toLowerCase()}` : spec.title}
+        title={
+          isNew
+            ? draft?.fromQuote
+              ? `New invoice from ${draft.fromQuote.number ?? 'quote'}`
+              : `New ${spec.title.replace(/s$/, '').toLowerCase()}`
+            : spec.title
+        }
         size="lg"
         footer={
           spec.readOnly ? (
@@ -485,6 +563,14 @@ function RecordDialog({
                   onClick={() => setConfirmCredit(true)}
                 >
                   Credit this invoice
+                </Button>
+              )}
+              {!isNew && spec.pdf === 'quote' && (
+                <Button
+                  variant="secondary"
+                  onClick={() => navigate(`/invoices?fromQuote=${String((record as AnyRow).id)}`)}
+                >
+                  {(record as AnyRow).status === 'converted' ? 'Convert to invoice again' : 'Convert to invoice'}
                 </Button>
               )}
               <Button variant="ghost" onClick={onClose}>
