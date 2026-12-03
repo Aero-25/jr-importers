@@ -621,6 +621,13 @@ export function CashUpSummary({ report }: { report: CashUp }) {
                 value={money(report.invoice_paid_earlier)}
               />
             )}
+            {/* Money onto a customer's account: in the tender lines, not a sale. */}
+            {(report.account_payment_count ?? 0) > 0 && (
+              <Line
+                label={`+ payments onto accounts (${report.account_payment_count ?? 0})`}
+                value={money(report.account_payments)}
+              />
+            )}
             {report.layby_payment_count > 0 && (
               <Line
                 label={`of which layby instalments (${report.layby_payment_count})`}

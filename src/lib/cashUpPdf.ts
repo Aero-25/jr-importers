@@ -133,6 +133,10 @@ export async function buildCashUpPdf(report: CashUp): Promise<Blob> {
       money(report.invoice_paid_earlier),
     );
   }
+  // Money onto a customer's account: in the tender lines, not in total sales.
+  if ((report.account_payment_count ?? 0) > 0) {
+    row(`+ payments onto accounts  (${report.account_payment_count ?? 0})`, money(report.account_payments));
+  }
   // Instalments are already inside the tender lines above; shown separately so
   // the cashier can see how much of the day came off laybys rather than sales.
   if (report.layby_payment_count > 0) {

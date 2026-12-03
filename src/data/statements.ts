@@ -161,6 +161,7 @@ const LEDGER_LABELS: Record<string, string> = {
   bill: 'Bill',
   payment: 'Payment',
   credit_note: 'Credit Note',
+  transfer: 'Transfer',
 };
 
 /** `'iq-import'` rows came over from IQ; see the opening-balance anchor below. */

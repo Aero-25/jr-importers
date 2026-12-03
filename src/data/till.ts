@@ -93,6 +93,9 @@ export interface CashUp {
   invoice_paid_earlier_count?: number;
   /** Every console invoice raised or settled in this shift, by number. */
   invoices?: CashUpInvoice[];
+  /** Payments onto customer accounts taken in this shift. In the tender totals, not in total sales. */
+  account_payments?: number;
+  account_payment_count?: number;
   /** Layby instalments taken in this shift. Already inside the tender totals. */
   layby_payments: number;
   layby_payment_count: number;

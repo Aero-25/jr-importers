@@ -259,6 +259,7 @@ function EntryDialog({ kind, onClose }: { kind: Kind; onClose: () => void }) {
   const [reference, setReference] = useState('');
   const [notes, setNotes] = useState('');
   const [date, setDate] = useState(toDateInput(new Date()));
+  const [method, setMethod] = useState<string>('Cash');
   const [busy, setBusy] = useState(false);
 
   const parties =
@@ -268,6 +269,10 @@ function EntryDialog({ kind, onClose }: { kind: Kind; onClose: () => void }) {
 
   // Payments and credit notes reduce the balance, so they post as negatives.
   const isReducing = txnType === 'payment' || txnType === 'credit_note';
+  // A customer paying onto their account today is money over the counter:
+  // it is put on the open till and counted at cash-up, by how it was paid.
+  const isCustomerPayment = kind === 'debtor' && txnType === 'payment';
+  const isToday = date === toDateInput(new Date());
 
   async function save() {
     if (!partyId) {
@@ -290,6 +295,7 @@ function EntryDialog({ kind, onClose }: { kind: Kind; onClose: () => void }) {
       amount: isReducing ? -value : value,
       reference: reference.trim() || null,
       notes: notes.trim() || null,
+      method: txnType === 'payment' ? method : null,
       txn_date: date,
       created_by: profile?.full_name ?? profile?.email ?? null,
     });
@@ -353,7 +359,27 @@ function EntryDialog({ kind, onClose }: { kind: Kind; onClose: () => void }) {
           onChange={(e) => setAmount(e.target.value)}
           hint={isReducing ? 'Recorded as a reduction of the balance.' : 'Increases the balance.'}
         />
-        <Input label="Date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        <Input
+          label="Date"
+          type="date"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          hint={
+            isCustomerPayment
+              ? isToday
+                ? 'Dated today: goes on the open till and into its cash-up.'
+                : 'Dated in the past: recorded on the account only, no cash-up.'
+              : undefined
+          }
+        />
+        {txnType === 'payment' && (
+          <Select
+            label="Paid by"
+            value={method}
+            onChange={(e) => setMethod(e.target.value)}
+            options={['Cash', 'Card', 'EFT']}
+          />
+        )}
         <Input
           label="Reference"
           value={reference}
