@@ -290,3 +290,23 @@
 .coastline-shop[data-promo='christmas'] .coast-laybuy-orbits i:first-child::after { background: var(--xm-gold); box-shadow: 0 0 30px rgb(242 193 78 / .5); }
 .coastline-shop[data-promo='christmas'] .coast-auth-card::before { background: var(--xm-flamingo); }
 .coastline-shop[data-promo='christmas'] ::selection { background: var(--xm-flamingo); color: #fff; }
+
+/* Christmas lights strung under the strip: gold and flamingo bulbs that
+   chase, the way shop-front lights do. */
+.coastline-shop[data-promo='christmas'] .coast-utility { position: relative; }
+.coastline-shop[data-promo='christmas'] .coast-utility::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -11px; height: 14px; z-index: 40; pointer-events: none;
+  background:
+    radial-gradient(circle 4px at 14px 9px, #f2c14e 96%, transparent) 0 0 / 56px 14px repeat-x,
+    radial-gradient(circle 4px at 42px 9px, #ff6f91 96%, transparent) 0 0 / 56px 14px repeat-x,
+    radial-gradient(ellipse 30px 6px at 28px 0, transparent 82%, rgb(7 37 35 / .75) 86%, transparent 92%) 0 0 / 56px 14px repeat-x;
+  filter: drop-shadow(0 0 3px rgb(242 193 78 / .85));
+  animation: xm-chase 1.6s steps(1) infinite;
+}
+@keyframes xm-chase {
+  0% { background-position: 0 0, 0 0, 0 0; }
+  50% { background-position: 28px 0, -28px 0, 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coastline-shop[data-promo='christmas'] .coast-utility::after { animation: none; }
+}

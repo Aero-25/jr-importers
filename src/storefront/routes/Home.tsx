@@ -11,6 +11,7 @@ import { ProductCard, ProductCardSkeleton } from '../components/ProductCard';
 import { ChipRail } from '../components/ChipRail';
 import { BlackFridayHero } from '../components/BlackFridayHero';
 import { ChristmasHero } from '../components/ChristmasHero';
+import { ChristmasSpecials } from '../components/ChristmasSpecials';
 import { promoDates } from '../components/Header';
 import { useSeo } from '../seo';
 
@@ -38,7 +39,7 @@ export default function Home() {
   const upcoming = useUpcomingPromotion();
   const heroPromotion = promotion ?? upcoming;
   const deals = useCatalog(
-    { categories: [...SHOP_CATEGORIES], dealsOnly: true, sort: 'price-asc', limit: 24 },
+    { categories: [...SHOP_CATEGORIES], dealsOnly: true, sort: 'price-asc', limit: 200 },
     { enabled: Boolean(promotion) },
   );
   const dealList = (deals.data ?? []).filter((p) => isPromoItem(p, promotion));
@@ -97,7 +98,11 @@ export default function Home() {
         </ul>
       </div>
 
-      {promotion && dealList.length > 0 && (
+      {promotion?.theme === 'christmas' && dealList.length > 0 && (
+        <ChristmasSpecials promotion={promotion} deals={dealList} />
+      )}
+
+      {promotion && promotion.theme !== 'christmas' && dealList.length > 0 && (
         <section id="deals" className="coast-container coast-stock-section coast-deals-section" aria-labelledby="coast-deals-title">
           <div className="coast-section-heading reveal">
             <div><p className="coast-eyebrow">{promotion.name} · {promoDates(promotion.startsOn, promotion.endsOn)}</p><h2 id="coast-deals-title">This week’s deals.</h2><p>{isOnlineOnly(promotion) ? 'Online-only prices and packages on selected stock.' : 'Sale prices in store and online on selected stock.'} When it’s gone, it’s gone.</p></div>

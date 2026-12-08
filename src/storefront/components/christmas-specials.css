@@ -1,0 +1,96 @@
+/*
+ * Christmas specials on the home page: the sale as a gift guide. Shelves by
+ * who the present is for, as gift tags; budget doors into the full list.
+ */
+.xm-specials {
+  --xm-lagoon: #0f3d3a;
+  --xm-deep: #072523;
+  --xm-flamingo: #ff6f91;
+  --xm-flamingo-deep: #e2456c;
+  --xm-gold: #f2c14e;
+  position: relative;
+  padding: clamp(56px, 7vw, 96px) 0 clamp(48px, 6vw, 80px);
+  background:
+    radial-gradient(circle at 1px 1px, rgb(15 61 58 / .07) 1.2px, transparent 1.6px) 0 0 / 22px 22px,
+    linear-gradient(180deg, #eaf4f0, #f6faf8 60%);
+  border-top: 4px solid transparent;
+  border-image: repeating-linear-gradient(90deg, var(--xm-flamingo) 0 18px, var(--xm-gold) 18px 36px) 4;
+}
+
+.xm-specials__head {
+  display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px 48px; align-items: end;
+}
+.xm-specials__eyebrow {
+  font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--xm-lagoon);
+}
+.xm-specials__eyebrow span { color: var(--xm-flamingo-deep); }
+.xm-specials h2 {
+  margin-top: 12px;
+  font-family: 'Archivo', sans-serif; font-weight: 900; font-size: clamp(40px, 5.6vw, 76px);
+  letter-spacing: -.05em; line-height: .92; color: var(--xm-lagoon);
+}
+.xm-specials h2 span { color: var(--xm-flamingo-deep); }
+.xm-specials__lede { margin-top: 16px; max-width: 36rem; font-size: 15px; line-height: 1.65; color: #3c5a55; }
+
+.xm-specials__budgets {
+  padding: 18px 20px; border-radius: 18px; background: var(--xm-lagoon); color: #f3faf6;
+  box-shadow: 0 20px 40px -26px rgb(7 37 35 / .8);
+}
+.xm-specials__budgets p { font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--xm-gold); }
+.xm-specials__budgets ul { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.xm-specials__budgets a {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  min-height: 44px; padding: 0 14px; border-radius: 12px;
+  background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .14);
+  font-size: 14px; font-weight: 800; color: #fff; transition: background .2s, color .2s, border-color .2s;
+}
+.xm-specials__budgets a:hover { background: var(--xm-gold); color: var(--xm-deep); border-color: var(--xm-gold); }
+.xm-specials__budgets a:focus-visible { outline: 3px solid var(--xm-gold); outline-offset: 2px; }
+
+/* Shelves: gift tags you can pick. */
+.xm-specials__shelves {
+  margin: clamp(28px, 4vw, 44px) 0 24px; display: flex; gap: 10px; overflow-x: auto;
+  padding: 6px 2px 10px; scrollbar-width: none;
+}
+.xm-specials__shelves::-webkit-scrollbar { display: none; }
+.xm-shelf {
+  position: relative; flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  padding: 12px 18px 12px 30px; border-radius: 6px 14px 14px 6px;
+  background: #fff; color: var(--xm-lagoon); border: 1.5px solid rgb(15 61 58 / .14);
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%);
+  text-align: left; transition: background .2s, color .2s, transform .2s;
+}
+.xm-shelf::before {
+  content: ''; position: absolute; left: 13px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%;
+  background: rgb(15 61 58 / .25);
+}
+.xm-shelf b { font-size: 14px; font-weight: 800; white-space: nowrap; }
+.xm-shelf small { font-size: 11px; font-weight: 600; color: #5d7a74; white-space: nowrap; }
+.xm-shelf:hover { transform: translateY(-1px); }
+.xm-shelf[aria-selected='true'] { background: var(--xm-lagoon); color: #fff; border-color: var(--xm-lagoon); }
+.xm-shelf[aria-selected='true']::before { background: var(--xm-gold); }
+.xm-shelf[aria-selected='true'] small { color: #f7d98b; }
+.xm-shelf:focus-visible { outline: 3px solid var(--xm-flamingo); outline-offset: 2px; }
+
+.xm-specials__foot {
+  margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
+}
+.xm-specials__all {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 50px; padding: 0 24px; border-radius: 999px;
+  background: var(--xm-flamingo); color: #fff; font-weight: 800; font-size: 15px;
+  box-shadow: 0 14px 30px -16px rgb(226 69 108 / .9); transition: background .2s, transform .2s;
+}
+.xm-specials__all:hover { background: var(--xm-flamingo-deep); transform: translateY(-1px); }
+.xm-specials__all:focus-visible { outline: 3px solid var(--xm-lagoon); outline-offset: 3px; }
+.xm-specials__foot p { font-size: 14px; font-weight: 600; color: #3c5a55; }
+
+@media (max-width: 900px) {
+  .xm-specials__head { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xm-shelf, .xm-specials__all { transition: none; }
+}
+.xm-specials__budgets a { white-space: nowrap; }
+@media (max-width: 520px) {
+  .xm-specials__budgets a { font-size: 13px; padding: 0 10px; }
+}
