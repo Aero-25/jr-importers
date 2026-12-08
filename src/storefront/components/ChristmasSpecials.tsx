@@ -43,9 +43,9 @@ const SHELVES: ReadonlyArray<{
 /** Budget doors into the sale, each a real price ceiling on the deals page. */
 const BUDGETS = [
   { max: 300, label: 'Under N$300' },
-  { max: 1000, label: 'Under N$100a0000' },
-  { max: 3000, label: 'Under N$300a0000' },
-  { max: 10000, label: 'Under N$1000a0000' },
+  { max: 1000, label: 'Under N$1 000' },
+  { max: 3000, label: 'Under N$3 000' },
+  { max: 10000, label: 'Under N$10 000' },
 ];
 
 /**
