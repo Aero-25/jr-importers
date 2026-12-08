@@ -31,7 +31,7 @@ const SHELVES: ReadonlyArray<{
     note: 'For the wrist and the ears',
     match: (p) => p.category === 'Smart Watches' || AUDIO.test(p.name),
   },
-  { id: 'car', label: 'For the bakkie', note: 'Dashcams, inflators, chargers', match: (p) => p.category === 'Car Tech' },
+  { id: 'car', label: 'For the car', note: 'Dashcams, inflators, chargers', match: (p) => p.category === 'Car Tech' },
   {
     id: 'home',
     label: 'Home & gadgets',
@@ -129,6 +129,16 @@ export function ChristmasSpecials({ promotion, deals }: { promotion: ActivePromo
             See all {counts.all} Christmas specials <ArrowUpRight aria-hidden size={18} />
           </Link>
           <p>Pay it off on lay-by and collect before Christmas.</p>
+        </div>
+
+        <div className="xm-specials__banner">
+          <img
+            src="/xmas-banner.webp"
+            alt="Merry Christmas from all of us at JR Importers. Smart phones, tablets, accessories and repairs."
+            width={1800}
+            height={675}
+            loading="lazy"
+          />
         </div>
       </div>
     </section>

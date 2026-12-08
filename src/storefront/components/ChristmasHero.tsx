@@ -1,23 +1,41 @@
-import { type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Gift } from 'lucide-react';
 import type { PublicProductRow } from '@/lib/database.types';
 import type { ActivePromotion } from '@/data/promotions';
-import { dealNoteOf, salePriceOf, shopToday } from '@/data/promotions';
+import { dealNoteOf, salePriceOf } from '@/data/promotions';
 import { money } from '@/lib/format';
 import { productPath } from './ProductCard';
 import './christmas-hero.css';
 
-/** Every day of the sale, as YYYY-MM-DD, first to last. */
-function saleDays(from: string, to: string): string[] {
-  const days: string[] = [];
-  const d = new Date(`${from}T12:00:00Z`);
-  const end = new Date(`${to}T12:00:00Z`);
-  while (d <= end && days.length < 40) {
-    days.push(d.toISOString().slice(0, 10));
-    d.setUTCDate(d.getUTCDate() + 1);
-  }
-  return days;
+/** Walvis Bay is UTC+2 all year, so the window's edges are fixed instants. */
+function windowEdge(day: string, end: boolean): number {
+  return new Date(`${day}T${end ? '23:59:59' : '00:00:00'}+02:00`).getTime();
+}
+
+function useCountdown(startsOn: string, endsOn: string) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  const before = now < windowEdge(startsOn, false);
+  const left = Math.max(0, (before ? windowEdge(startsOn, false) : windowEdge(endsOn, true)) - now);
+  const s = Math.floor(left / 1000);
+  const days = Math.floor(s / 86400);
+  const hours = Math.floor((s % 86400) / 3600);
+  return {
+    before,
+    label: before ? 'Starts in' : 'Ends in',
+    days,
+    hours,
+    parts: [
+      { unit: 'Days', value: days },
+      { unit: 'Hrs', value: hours },
+      { unit: 'Min', value: Math.floor((s % 3600) / 60) },
+      { unit: 'Sec', value: s % 60 },
+    ],
+  };
 }
 
 function dayRange(from: string, to: string): { days: string; month: string } {
@@ -27,24 +45,23 @@ function dayRange(from: string, to: string): { days: string; month: string } {
   return { days: from === to ? `${b.getDate()}` : `${a.getDate()}–${b.getDate()}`, month };
 }
 
-/** Fixed, not random: the same lights on every render and every visit. */
-const LIGHTS = Array.from({ length: 26 }, (_, i) => ({
-  x: (i * 41) % 100,
-  y: (i * 23) % 92,
-  delay: -((i * 1.3) % 7),
-  duration: 5 + ((i * 3) % 5),
+const TICKER = ['Christmas Sale', 'JR Importers', 'Walvis Bay', 'In store & online', 'Gifts for everyone', 'While stock lasts'];
+
+/** Fixed, not random: the same snowfall on every render and every visit. */
+const SPARKS = Array.from({ length: 22 }, (_, i) => ({
+  x: (i * 37) % 100,
+  delay: -((i * 1.7) % 9),
+  duration: 7 + ((i * 3) % 6),
   size: 2 + (i % 3),
-  pink: i % 4 === 0,
 }));
 
 /**
- * The home page hero for the Christmas sale: Christmas the way Walvis Bay has
- * it, in summer, on the lagoon. Lagoon green, flamingo pink and sand gold
- * instead of snow. The strip of gift tags along the bottom is the sale
- * itself: one tag per day, today's lit, the days gone by already opened.
+ * The home page hero for the Christmas sale: the Black Friday hero's layout
+ * in Christmas red and gold, snow falling, and the JR Android in his Santa
+ * hat and boots. A live countdown and the best deal on a tag.
  *
- * Shown from two weeks before the sale (`upcoming`) to its last day. Before
- * the window it never shows a sale price.
+ * Shown from two weeks before the sale as a countdown (`upcoming`), then for
+ * the sale itself. Before the window it never shows a sale price.
  */
 export function ChristmasHero({
   promotion,
@@ -55,10 +72,8 @@ export function ChristmasHero({
   deals: PublicProductRow[];
   upcoming?: boolean;
 }) {
+  const countdown = useCountdown(promotion.startsOn, promotion.endsOn);
   const { days, month } = dayRange(promotion.startsOn, promotion.endsOn);
-  const today = shopToday();
-  const calendar = saleDays(promotion.startsOn, promotion.endsOn);
-  const left = calendar.filter((d) => d >= today).length;
   const startDay = new Date(`${promotion.startsOn}T12:00:00`).getDate();
 
   const offOf = (p: PublicProductRow) => {
@@ -77,69 +92,77 @@ export function ChristmasHero({
   const starSale = star ? salePriceOf(star, promotion) : null;
   const starNote = star ? dealNoteOf(star, promotion) : null;
 
-  const countdownLine = upcoming
-    ? `Starts ${startDay} ${month}`
-    : left <= 1
-      ? 'Last day of Christmas prices'
-      : `${left} days of Christmas prices left`;
-
   return (
     <section className={upcoming ? 'xm-hero xm-hero--soon' : 'xm-hero'} aria-labelledby="coast-hero-title">
       <div className="xm-hero__backdrop" aria-hidden="true">
-        <div className="xm-hero__lagoon" />
-        <div className="xm-hero__lights">
-          {LIGHTS.map((light, i) => (
+        <div className="xm-hero__glow" />
+        <div className="xm-hero__floor" />
+        <div className="xm-hero__sparks">
+          {SPARKS.map((spark, i) => (
             <i
               key={i}
-              className={light.pink ? 'is-pink' : undefined}
               style={
                 {
-                  '--x': `${light.x}%`,
-                  '--y': `${light.y}%`,
-                  '--delay': `${light.delay}s`,
-                  '--duration': `${light.duration}s`,
-                  '--size': `${light.size}px`,
+                  '--x': `${spark.x}%`,
+                  '--delay': `${spark.delay}s`,
+                  '--duration': `${spark.duration}s`,
+                  '--size': `${spark.size}px`,
                 } as CSSProperties
               }
             />
           ))}
         </div>
-        <svg className="xm-hero__waves" viewBox="0 0 1440 120" preserveAspectRatio="none">
-          <path d="M0 64 C 180 24, 360 24, 540 64 S 900 104, 1080 64 S 1320 24, 1440 52 L1440 120 L0 120 Z" />
-          <path d="M0 84 C 200 54, 380 54, 560 84 S 920 114, 1100 84 S 1330 56, 1440 76 L1440 120 L0 120 Z" />
-        </svg>
+        <span className="xm-hero__ghost">25</span>
       </div>
 
       <div className="coast-container xm-hero__inner">
         <div className="xm-hero__copy">
           <p className="xm-hero__presents">
-            <span className="xm-hero__star-dot" />
+            <span className="xm-hero__live" />
             <span>
-              <strong>JR</strong> Importers · Walvis Bay
+              <strong>JR</strong> Importers presents
             </span>
             {promotion.preview && <em>Preview</em>}
             {upcoming && <em>Coming soon</em>}
           </p>
 
           <h1 id="coast-hero-title" className="xm-hero__title">
-            <span className="xm-hero__word">Christmas</span>
-            <span className="xm-hero__coast">on the coast.</span>
+            <span className="xm-hero__black">Christmas</span>
+            <span className="xm-hero__friday">Sale</span>
           </h1>
 
-          <p className="xm-hero__when">
+          <div className="xm-hero__when">
             <strong>{days}</strong>
             <span>
               {month}
               <br />
               In store &amp; online
             </span>
-          </p>
+          </div>
 
           <p className="xm-hero__lede">
             {upcoming
-              ? `Christmas prices on phones, tablets and gifts from ${startDay} ${month}, at Pelican Mall and on this website. Lay-by it now and collect it before Christmas.`
-              : 'Christmas prices on phones, tablets and gifts, at Pelican Mall and on this website. Pay it off on lay-by, collect in Walvis Bay, or have it delivered anywhere in Namibia. While stock lasts.'}
+              ? `Christmas prices on phones, tablets and gifts start ${startDay} ${month}, at Pelican Mall and on this website. Lay-by it now and have it under the tree.`
+              : 'Christmas prices on phones, tablets and gifts, at Pelican Mall and on this website. Buy it in the shop, collect it, or have it delivered anywhere in Namibia. While stock lasts.'}
           </p>
+
+          <div
+            className="xm-hero__countdown"
+            role="timer"
+            aria-label={`${countdown.label} ${countdown.days} days ${countdown.hours} hours`}
+          >
+            <span className="xm-hero__countdown-label">{countdown.label}</span>
+            <ol aria-hidden="true">
+              {countdown.parts.map((part) => (
+                <li key={part.unit}>
+                  <b className="tabular" key={part.value}>
+                    {String(part.value).padStart(2, '0')}
+                  </b>
+                  <small>{part.unit}</small>
+                </li>
+              ))}
+            </ol>
+          </div>
 
           <div className="xm-hero__actions">
             {upcoming ? (
@@ -148,7 +171,7 @@ export function ChristmasHero({
               </Link>
             ) : (
               <Link to="/shop?deals=1" className="xm-hero__cta">
-                Shop Christmas deals <ArrowUpRight aria-hidden size={18} />
+                Shop the Christmas sale <ArrowUpRight aria-hidden size={18} />
               </Link>
             )}
             <Link to={upcoming ? '/shop' : '/shop/phones'} className="xm-hero__link">
@@ -164,20 +187,24 @@ export function ChristmasHero({
             </defs>
             <text>
               <textPath href="#xm-ring-path" textLength="524" lengthAdjust="spacing">
-                CHRISTMAS ON THE COAST ✦ JR IMPORTERS ✦ {days} {month.toUpperCase()} ✦ WALVIS BAY ✦
+                CHRISTMAS SALE ✦ JR IMPORTERS ✦ {days} {month.toUpperCase()} ✦ WALVIS BAY ✦
               </textPath>
             </text>
           </svg>
-          <svg className="xm-hero__bigstar" viewBox="0 0 100 100" aria-hidden="true">
-            <path d="M50 2 L58 38 L94 26 L66 50 L94 74 L58 62 L50 98 L42 62 L6 74 L34 50 L6 26 L42 38 Z" />
-          </svg>
+          <div className="xm-hero__disc" aria-hidden="true">
+            <span className="xm-hero__snowcap" />
+          </div>
 
-          {star ? (
-            <Link to={productPath(star)} className="xm-hero__tag" aria-label={`${star.name}, Christmas deal`}>
-              <span className="xm-hero__tag-string" aria-hidden="true" />
-              <span className="xm-hero__tag-hole" aria-hidden="true" />
+          {/* The JR Android in his Santa hat and boots. */}
+          <div className="xm-hero__android" aria-hidden="true">
+            <img src="/xmas-android.webp" alt="" width={450} height={676} fetchPriority="high" className="xm-hero__android-main" />
+            <span className="xm-hero__android-floor" />
+          </div>
+
+          {star && (
+            <Link to={productPath(star)} className="xm-hero__deal" aria-label={`${star.name}, Christmas deal`}>
               <img src={star.image!} alt="" />
-              <span className="xm-hero__tag-text">
+              <span>
                 <small>{star.name}</small>
                 {starSale !== null ? (
                   <>
@@ -194,18 +221,9 @@ export function ChristmasHero({
                 )}
               </span>
             </Link>
-          ) : (
-            <div className="xm-hero__tag xm-hero__tag--plain" aria-hidden="true">
-              <span className="xm-hero__tag-string" />
-              <span className="xm-hero__tag-hole" />
-              <span className="xm-hero__tag-text">
-                <small>To you, from JR</small>
-                <b>Merry Christmas</b>
-              </span>
-            </div>
           )}
 
-          <span className="xm-hero__seal" aria-hidden="true">
+          <span className="xm-hero__burst" aria-hidden="true">
             {upcoming ? (
               <>
                 <small>From</small>
@@ -229,30 +247,19 @@ export function ChristmasHero({
         </div>
       </div>
 
-      {/* One tag per day of the sale, hung on a line like bunting. */}
-      <div className="xm-hero__advent">
-        <p className="coast-container xm-hero__advent-label">{countdownLine}</p>
-        <ol className="xm-hero__bunting" aria-label={`Sale days, ${days} ${month}`}>
-          {calendar.map((day, i) => {
-            const date = new Date(`${day}T12:00:00`);
-            const state = day < today ? 'past' : day === today ? 'today' : 'ahead';
-            // A shallow catenary: tags in the middle hang lowest.
-            const t = calendar.length > 1 ? i / (calendar.length - 1) : 0.5;
-            const sag = 1 - Math.pow(2 * t - 1, 2);
-            return (
-              <li
-                key={day}
-                className={`xm-day xm-day--${state}`}
-                style={{ '--sag': sag.toFixed(3), '--i': i } as CSSProperties}
-                aria-current={state === 'today' ? 'date' : undefined}
-              >
-                <small>{date.toLocaleDateString('en-GB', { weekday: 'short' })}</small>
-                <b>{date.getDate()}</b>
-                {day === '2026-12-24' || i === calendar.length - 1 ? <i aria-hidden="true">✦</i> : null}
-              </li>
-            );
-          })}
-        </ol>
+      <div className="xm-hero__ticker" aria-hidden="true">
+        <div>
+          {[0, 1].map((copy) => (
+            <p key={copy}>
+              {[...TICKER, ...TICKER].map((word, i) => (
+                <span key={`${word}-${i}`}>
+                  {word}
+                  <i>✦</i>
+                </span>
+              ))}
+            </p>
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -3,18 +3,18 @@
  * who the present is for, as gift tags; budget doors into the full list.
  */
 .xm-specials {
-  --xm-lagoon: #0f3d3a;
-  --xm-deep: #072523;
-  --xm-flamingo: #ff6f91;
-  --xm-flamingo-deep: #e2456c;
-  --xm-gold: #f2c14e;
+  --xm-lagoon: #0b3d24;
+  --xm-deep: #4f0610;
+  --xm-flamingo: #c8192c;
+  --xm-flamingo-deep: #a8121f;
+  --xm-gold: #ffcc54;
   position: relative;
   padding: clamp(56px, 7vw, 96px) 0 clamp(48px, 6vw, 80px);
   background:
-    radial-gradient(circle at 1px 1px, rgb(15 61 58 / .07) 1.2px, transparent 1.6px) 0 0 / 22px 22px,
-    linear-gradient(180deg, #eaf4f0, #f6faf8 60%);
-  border-top: 4px solid transparent;
-  border-image: repeating-linear-gradient(90deg, var(--xm-flamingo) 0 18px, var(--xm-gold) 18px 36px) 4;
+    radial-gradient(circle at 1px 1px, rgb(200 25 44 / .09) 1.2px, transparent 1.6px) 0 0 / 22px 22px,
+    linear-gradient(180deg, #fff1ee, #fffaf8 60%);
+  border-top: 6px solid transparent;
+  border-image: repeating-linear-gradient(135deg, #c8192c 0 14px, #fff 14px 28px, #14713d 28px 42px, #fff 42px 56px) 6;
 }
 
 .xm-specials__head {
@@ -30,18 +30,18 @@
   letter-spacing: -.05em; line-height: .92; color: var(--xm-lagoon);
 }
 .xm-specials h2 span { color: var(--xm-flamingo-deep); }
-.xm-specials__lede { margin-top: 16px; max-width: 36rem; font-size: 15px; line-height: 1.65; color: #3c5a55; }
+.xm-specials__lede { margin-top: 16px; max-width: 36rem; font-size: 15px; line-height: 1.65; color: #4b4040; }
 
 .xm-specials__budgets {
-  padding: 18px 20px; border-radius: 18px; background: var(--xm-lagoon); color: #f3faf6;
-  box-shadow: 0 20px 40px -26px rgb(7 37 35 / .8);
+  padding: 18px 20px; border-radius: 18px; background: linear-gradient(165deg, #d62236, #a01020); color: #fff8ee;
+  box-shadow: 0 20px 40px -26px rgb(141 13 26 / .9);
 }
 .xm-specials__budgets p { font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--xm-gold); }
 .xm-specials__budgets ul { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .xm-specials__budgets a {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
   min-height: 44px; padding: 0 14px; border-radius: 12px;
-  background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .14);
+  background: rgb(255 255 255 / .14); border: 1px solid rgb(255 255 255 / .26);
   font-size: 14px; font-weight: 800; color: #fff; transition: background .2s, color .2s, border-color .2s;
 }
 .xm-specials__budgets a:hover { background: var(--xm-gold); color: var(--xm-deep); border-color: var(--xm-gold); }
@@ -67,7 +67,7 @@
 .xm-shelf b { font-size: 14px; font-weight: 800; white-space: nowrap; }
 .xm-shelf small { font-size: 11px; font-weight: 600; color: #5d7a74; white-space: nowrap; }
 .xm-shelf:hover { transform: translateY(-1px); }
-.xm-shelf[aria-selected='true'] { background: var(--xm-lagoon); color: #fff; border-color: var(--xm-lagoon); }
+.xm-shelf[aria-selected='true'] { background: var(--xm-flamingo); color: #fff; border-color: var(--xm-flamingo); }
 .xm-shelf[aria-selected='true']::before { background: var(--xm-gold); }
 .xm-shelf[aria-selected='true'] small { color: #f7d98b; }
 .xm-shelf:focus-visible { outline: 3px solid var(--xm-flamingo); outline-offset: 2px; }
@@ -94,3 +94,7 @@
 @media (max-width: 520px) {
   .xm-specials__budgets a { font-size: 13px; padding: 0 10px; }
 }
+
+/* The shop's own Christmas banner, closing the section. */
+.xm-specials__banner { margin-top: clamp(32px, 5vw, 56px); border-radius: 22px; overflow: hidden; box-shadow: 0 30px 60px -34px rgb(79 6 16 / .7); border: 3px solid #ffcc54; }
+.xm-specials__banner img { display: block; width: 100%; height: auto; }
