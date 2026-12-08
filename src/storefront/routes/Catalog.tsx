@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { ChevronDown, Phone, SlidersHorizontal, X, Zap } from 'lucide-react';
 import { useCatalog, useFacets, type CatalogSort } from '@/data/products';
-import { useActivePromotion, useUpcomingPromotion } from '@/data/promotions';
+import { isOnlineOnly, useActivePromotion, useUpcomingPromotion } from '@/data/promotions';
 import {
   CATEGORY_GROUPS,
   PRICE_BANDS,
@@ -162,14 +162,23 @@ export default function Catalog() {
 
       {deals && !startsLabel && (
         <p className="coast-deals-soon mb-4">
-          <strong>{promotion!.name} prices are for online orders only.</strong> Order here, then collect at
-          Pelican Mall or have it delivered. Purchases at the counter are at normal prices.
+          {isOnlineOnly(promotion) ? (
+            <>
+              <strong>{promotion!.name} prices are for online orders only.</strong> Order here, then collect at
+              Pelican Mall or have it delivered. Purchases at the counter are at normal prices.
+            </>
+          ) : (
+            <>
+              <strong>{promotion!.name} prices apply in store and online.</strong> Order here and collect at
+              Pelican Mall, have it delivered, or come and see us. While stock lasts.
+            </>
+          )}
         </p>
       )}
       {deals && startsLabel && (
         <p className="coast-deals-soon mb-4">
-          <strong>{promotion!.name} prices go live online at midnight on {startsLabel}.</strong> They are for
-          orders placed on this website only. Until then these products show their normal prices.
+          <strong>{promotion!.name} prices go live at midnight on {startsLabel}.</strong>
+          {isOnlineOnly(promotion) ? ' They are for orders placed on this website only.' : ' They apply in store too.'} Until then these products show their normal prices.
         </p>
       )}
 

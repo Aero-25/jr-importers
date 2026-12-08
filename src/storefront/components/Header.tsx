@@ -5,7 +5,7 @@ import { cn } from '@/lib/cn';
 import { CATEGORY_GROUPS, STORE } from '@/lib/constants';
 import { useCart } from '@/data/cart';
 import { useCompare } from '@/data/compare';
-import { useActivePromotion, useUpcomingPromotion } from '@/data/promotions';
+import { useActivePromotion, useUpcomingPromotion, isOnlineOnly, promoWhere } from '@/data/promotions';
 import { useAuth } from '@/auth/AuthProvider';
 import '../shell.css';
 
@@ -81,7 +81,7 @@ export function Header() {
                 <span className="coast-live-dot" />
                 <strong>{promotion.name}</strong>
                 <span className="coast-utility-promo__dates">{promoDates(promotion.startsOn, promotion.endsOn)}</span>
-                <span className="hidden sm:inline">Online-only deals on selected phones &amp; accessories</span>
+                <span className="hidden sm:inline">{isOnlineOnly(promotion) ? 'Online-only deals on selected phones & accessories' : 'Sale prices in store & online on selected phones & gifts'}</span>
                 {promotion.preview && <em className="coast-utility-promo__preview">Preview</em>}
               </p>
               <Link to="/shop?deals=1">Shop the deals<ArrowUpRight aria-hidden size={12} /></Link>
@@ -92,7 +92,7 @@ export function Header() {
                 <span className="coast-live-dot" />
                 <strong>{upcoming.name}</strong>
                 <span className="coast-utility-promo__dates">{promoDates(upcoming.startsOn, upcoming.endsOn)}</span>
-                <span className="hidden sm:inline">Coming soon · online-only prices</span>
+                <span className="hidden sm:inline">Coming soon · {promoWhere(upcoming)} prices</span>
               </p>
               <Link to="/">See the countdown<ArrowUpRight aria-hidden size={12} /></Link>
             </>

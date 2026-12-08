@@ -116,7 +116,7 @@ export function useActivePromotion(): ActivePromotion | null {
   if (preview) {
     const planned = (data ?? []).find((p) => p.theme === preview);
     return {
-      name: planned?.name ?? 'Black Friday',
+      name: planned?.name ?? (preview === 'christmas' ? 'Christmas' : 'Black Friday'),
       theme: preview,
       startsOn: planned?.starts_on ?? today,
       endsOn: planned?.ends_on ?? today,
@@ -127,6 +127,20 @@ export function useActivePromotion(): ActivePromotion | null {
 }
 
 type Priced = Pick<PublicProductRow, 'price'> & { sale_price?: number | string | null };
+
+/**
+ * Black Friday prices were for website orders only. Every other promotion
+ * (Christmas) is charged at the counter too, so the till uses sale prices
+ * while it runs.
+ */
+export function isOnlineOnly(promotion: Pick<ActivePromotion, 'theme'> | null): boolean {
+  return promotion?.theme === 'black-friday';
+}
+
+/** "online-only" or "in store & online", for copy about the sale. */
+export function promoWhere(promotion: Pick<ActivePromotion, 'theme'> | null): string {
+  return isOnlineOnly(promotion) ? 'online-only' : 'in store & online';
+}
 
 /** The sale price, when one applies right now and actually lowers the price. */
 export function salePriceOf(product: Priced, promotion: ActivePromotion | null): number | null {

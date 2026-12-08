@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn';
 import { Badge, Button, StockBadge } from '@/ui';
 import { useCart } from '@/data/cart';
 import { useCompare } from '@/data/compare';
-import { dealNoteOf, effectivePrice, isOnOrder, isPromoItem, salePriceOf, useActivePromotion } from '@/data/promotions';
+import { dealNoteOf, effectivePrice, isOnlineOnly, isOnOrder, isPromoItem, salePriceOf, useActivePromotion } from '@/data/promotions';
 import { useToast } from '@/ui';
 import { Price } from './Price';
 import '../commerce.css';
@@ -101,7 +101,7 @@ export function ProductCard({
             </span>
           ) : deal ? (
             <span className="coast-product__deal-badge inline-flex items-center rounded-full px-2.5 py-0.5 text-2xs font-bold uppercase tracking-wide shadow-card">
-              {promotion?.name ?? 'Sale'} · Online
+              {promotion?.name ?? 'Sale'}{isOnlineOnly(promotion) ? ' · Online' : ''}
             </span>
           ) : (
             product.featured && (

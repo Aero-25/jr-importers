@@ -84,7 +84,7 @@ export default function Products() {
             <span className="block text-xs font-semibold text-danger">Online {money(product.sale_price)}</span>
           )}
           {product.in_promotion && !(product.sale_price != null && Number(product.sale_price) < Number(product.price)) && (
-            <span className="block text-xs font-semibold text-ink-muted">Black Friday item</span>
+            <span className="block text-xs font-semibold text-ink-muted">Sale item</span>
           )}
         </span>
       ),
@@ -571,8 +571,8 @@ function ProductDialog({
               onChange={(e) => set('allow_backorder', e.target.checked)}
             />
             <Checkbox
-              label="Black Friday item"
-              hint="Shows in the Black Friday deals and filter during the sale, even without a sale price. Products with a sale price are included anyway."
+              label="Sale item"
+              hint="Shows in the sale's deals and filter while a sale runs, even without a sale price. Products with a sale price are included anyway."
               checked={form.in_promotion}
               onChange={(e) => set('in_promotion', e.target.checked)}
             />

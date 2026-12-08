@@ -1,0 +1,256 @@
+/*
+ * Christmas hero: Christmas the way Walvis Bay has it, in summer on the
+ * lagoon. Lagoon green for the night, flamingo pink for the festive red,
+ * sand gold for the stars and ribbons. No snow.
+ *
+ * Unlike Black Friday's neon sign, every movement here stops for visitors
+ * whose device asks for reduced motion.
+ */
+.xm-hero {
+  --xm-lagoon: #0f3d3a;
+  --xm-deep: #072523;
+  --xm-flamingo: #ff6f91;
+  --xm-flamingo-deep: #e2456c;
+  --xm-gold: #f2c14e;
+  --xm-gold-soft: #f7d98b;
+  --xm-foam: #f3faf6;
+  --xm-mist: #a8c7c0;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 60% 70% at 78% 38%, rgb(242 193 78 / .16), transparent 62%),
+    radial-gradient(ellipse 50% 60% at 8% 92%, rgb(255 111 145 / .14), transparent 60%),
+    linear-gradient(170deg, #0f3d3a 0%, #0a2f2c 55%, #072523 100%);
+  color: var(--xm-foam);
+  padding: clamp(36px, 4vw, 60px) 0 0;
+}
+
+/* ── Backdrop ─────────────────────────────────────────────────────────── */
+.xm-hero__backdrop { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.xm-hero__lights i {
+  position: absolute; left: var(--x); top: var(--y);
+  width: var(--size); height: var(--size); border-radius: 50%;
+  background: var(--xm-gold); box-shadow: 0 0 10px 2px rgb(242 193 78 / .55);
+  opacity: .15;
+  animation: xm-twinkle var(--duration) ease-in-out var(--delay) infinite;
+}
+.xm-hero__lights i.is-pink { background: var(--xm-flamingo); box-shadow: 0 0 10px 2px rgb(255 111 145 / .55); }
+.xm-hero__waves {
+  position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 120px;
+}
+.xm-hero__waves path:first-child { fill: rgb(168 199 192 / .07); }
+.xm-hero__waves path:last-child { fill: rgb(7 37 35 / .9); }
+
+/* ── Layout ───────────────────────────────────────────────────────────── */
+.xm-hero__inner {
+  display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+  align-items: center; gap: clamp(24px, 4vw, 64px);
+}
+
+/* ── Copy ─────────────────────────────────────────────────────────────── */
+.xm-hero__presents {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 11px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--xm-mist);
+}
+.xm-hero__presents strong { color: var(--xm-gold); font-weight: 900; letter-spacing: .08em; }
+.xm-hero__presents em {
+  font-style: normal; padding: 2px 7px; border-radius: 4px; letter-spacing: .12em;
+  background: rgb(255 255 255 / .12); color: var(--xm-foam);
+}
+.xm-hero__star-dot {
+  width: 12px; height: 12px; background: var(--xm-gold);
+  clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%);
+  animation: xm-spin 9s linear infinite;
+}
+
+.xm-hero__title {
+  margin-top: 16px; display: flex; flex-direction: column;
+  font-family: 'Archivo', sans-serif; line-height: .86;
+}
+.xm-hero__word {
+  font-weight: 900; font-size: clamp(54px, 7.4vw, 112px); letter-spacing: -.055em;
+  padding-right: .04em;
+  background: linear-gradient(180deg, #fffdf6 0%, #fff6dc 55%, var(--xm-gold-soft) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  text-shadow: 0 0 60px rgb(242 193 78 / .18);
+}
+.xm-hero__coast {
+  margin-top: .18em; padding-left: .06em;
+  font-weight: 500; font-size: clamp(28px, 4.3vw, 62px); letter-spacing: -.035em;
+  color: var(--xm-flamingo);
+}
+
+.xm-hero__when {
+  margin-top: 26px; display: flex; align-items: center; gap: 14px;
+}
+.xm-hero__when strong {
+  font-family: 'Archivo', sans-serif; font-weight: 800; font-size: clamp(30px, 3.4vw, 44px); letter-spacing: -.04em;
+  color: var(--xm-deep); background: var(--xm-gold); padding: 4px 14px 6px; border-radius: 12px;
+}
+.xm-hero__when span {
+  font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; line-height: 1.5; color: var(--xm-foam);
+}
+
+.xm-hero__lede {
+  margin-top: 22px; max-width: 34rem; font-size: 16px; line-height: 1.65; color: #cfe2dc;
+}
+
+.xm-hero__actions { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+.xm-hero__cta {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 26px;
+  border-radius: 999px; background: var(--xm-flamingo); color: #fff;
+  font-weight: 800; font-size: 15px; letter-spacing: .01em;
+  box-shadow: 0 14px 30px -14px rgb(255 111 145 / .9);
+  transition: transform .2s, background .2s, box-shadow .2s;
+}
+.xm-hero__cta:hover { background: var(--xm-flamingo-deep); transform: translateY(-1px); }
+.xm-hero__link {
+  display: inline-flex; align-items: center; gap: 7px; color: var(--xm-gold-soft);
+  font-weight: 700; font-size: 15px;
+}
+.xm-hero__link:hover { color: #fff; }
+.xm-hero__cta:focus-visible, .xm-hero__link:focus-visible, .xm-hero__tag:focus-visible {
+  outline: 3px solid var(--xm-gold); outline-offset: 4px;
+}
+
+/* ── Stage: a gold star, a turning ring of words and the deal on a gift tag */
+.xm-hero__stage {
+  position: relative; aspect-ratio: 1; width: min(100%, 520px); justify-self: center;
+  display: grid; place-items: center;
+}
+.xm-hero__ring {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  animation: xm-spin 60s linear infinite;
+}
+.xm-hero__ring text {
+  font-family: 'Manrope', sans-serif; font-size: 10.5px; font-weight: 800; letter-spacing: .2em;
+  fill: rgb(247 217 139 / .55);
+}
+.xm-hero__bigstar {
+  position: absolute; width: 74%; height: 74%;
+  animation: xm-spin 90s linear infinite reverse;
+}
+.xm-hero__bigstar path {
+  fill: rgb(242 193 78 / .1); stroke: rgb(242 193 78 / .55); stroke-width: .5;
+  filter: drop-shadow(0 0 18px rgb(242 193 78 / .35));
+}
+
+.xm-hero__tag {
+  position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  width: min(62%, 270px); padding: 34px 18px 20px; margin-top: 8%;
+  background: #fffaf0; color: var(--xm-deep);
+  border-radius: 14px 14px 22px 22px;
+  clip-path: polygon(22% 0, 78% 0, 100% 14%, 100% 100%, 0 100%, 0 14%);
+  box-shadow: 0 30px 60px -24px rgb(0 0 0 / .7);
+  transform-origin: 50% -60px;
+  animation: xm-sway 5.5s ease-in-out infinite;
+}
+.xm-hero__tag-string {
+  position: absolute; left: 50%; top: -120px; width: 2px; height: 134px; margin-left: -1px;
+  background: linear-gradient(var(--xm-gold) 0 0); opacity: .8;
+}
+.xm-hero__tag-hole {
+  position: absolute; left: 50%; top: 12px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
+  background: var(--xm-lagoon); box-shadow: 0 0 0 3px var(--xm-gold);
+}
+.xm-hero__tag img { width: 100%; max-height: 170px; object-fit: contain; }
+.xm-hero__tag-text { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
+.xm-hero__tag-text small { font-size: 12px; font-weight: 700; color: #3c5a55; line-height: 1.3; }
+.xm-hero__tag-text s { font-size: 13px; color: var(--xm-flamingo-deep); text-decoration-thickness: 2px; }
+.xm-hero__tag-text b {
+  font-family: 'Archivo', sans-serif; font-size: 28px; font-weight: 900; letter-spacing: -.04em; color: var(--xm-lagoon);
+}
+.xm-hero__tag-text em {
+  margin-top: 4px; display: inline-flex; align-items: center; gap: 5px;
+  font-style: normal; font-size: 11px; font-weight: 700; color: var(--xm-flamingo-deep);
+}
+.xm-hero__tag--plain { padding-top: 40px; padding-bottom: 34px; }
+.xm-hero__tag--plain .xm-hero__tag-text b { font-size: 30px; line-height: 1; }
+
+.xm-hero__seal {
+  position: absolute; right: -3%; top: 16%; z-index: 2;
+  display: grid; place-items: center; align-content: center;
+  width: clamp(92px, 9vw, 118px); aspect-ratio: 1; border-radius: 50%;
+  background: var(--xm-flamingo); color: #fff; text-align: center;
+  box-shadow: 0 0 0 6px rgb(255 111 145 / .22), 0 18px 34px -16px rgb(0 0 0 / .6);
+  transform: rotate(10deg);
+}
+.xm-hero__seal small { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; line-height: 1.1; }
+.xm-hero__seal b { font-family: 'Archivo', sans-serif; font-size: clamp(28px, 3vw, 38px); font-weight: 900; letter-spacing: -.04em; line-height: 1; }
+
+/* ── The sale, day by day, as gift tags on a line ─────────────────────── */
+.xm-hero__advent {
+  position: relative; margin-top: clamp(20px, 3vw, 40px); padding: 0 0 34px;
+  background: linear-gradient(transparent, rgb(7 37 35 / .9) 40%);
+}
+.xm-hero__advent-label {
+  font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--xm-gold-soft);
+}
+.xm-hero__bunting {
+  --rope: 46px;
+  position: relative; display: flex; gap: clamp(6px, 1vw, 12px);
+  width: fit-content; max-width: 100%;
+  margin: 14px auto 0; padding: 12px 24px calc(var(--rope) + 10px);
+  overflow-x: auto; scrollbar-width: none;
+}
+.xm-hero__bunting::-webkit-scrollbar { display: none; }
+/* The line the tags hang from: it sags as far as the middle tags hang. */
+.xm-hero__bunting::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 14px; height: var(--rope);
+  border-bottom: 2px solid rgb(242 193 78 / .6);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  pointer-events: none;
+}
+.xm-day {
+  position: relative; flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 54px; height: 64px; margin-top: calc(var(--sag) * var(--rope));
+  border-radius: 8px 8px 12px 12px;
+  clip-path: polygon(26% 0, 74% 0, 100% 16%, 100% 100%, 0 100%, 0 16%);
+  background: rgb(243 250 246 / .1); color: var(--xm-foam);
+  transform-origin: 50% -14px;
+  animation: xm-sway 6s ease-in-out calc(var(--i) * -.4s) infinite;
+}
+.xm-day::before {
+  content: ''; position: absolute; top: 7px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%;
+  background: var(--xm-deep);
+}
+.xm-day small { margin-top: 8px; font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .75; }
+.xm-day b { font-family: 'Archivo', sans-serif; font-size: 21px; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
+.xm-day i { position: absolute; bottom: 3px; right: 6px; font-style: normal; font-size: 10px; color: var(--xm-gold); }
+.xm-day--past { opacity: .38; }
+.xm-day--past b { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--xm-flamingo); }
+.xm-day--today {
+  background: var(--xm-gold); color: var(--xm-deep);
+  box-shadow: 0 0 30px rgb(242 193 78 / .55);
+  animation-duration: 3s;
+}
+.xm-day--today small { opacity: 1; }
+.xm-day--ahead:last-child { background: var(--xm-flamingo); color: #fff; }
+.xm-day--ahead:last-child i { color: #fff; }
+
+/* Before the sale: a quieter stage. */
+.xm-hero--soon .xm-hero__seal { background: var(--xm-gold); color: var(--xm-deep); box-shadow: 0 0 0 6px rgb(242 193 78 / .22); }
+
+/* ── Motion ───────────────────────────────────────────────────────────── */
+@keyframes xm-twinkle { 0%, 100% { opacity: .12; transform: scale(.8); } 50% { opacity: .95; transform: scale(1.15); } }
+@keyframes xm-spin { to { transform: rotate(360deg); } }
+@keyframes xm-sway { 0%, 100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .xm-hero *, .xm-hero *::before { animation: none !important; }
+  .xm-hero__lights i { opacity: .5; }
+}
+
+/* ── Small screens ────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .xm-hero__inner { grid-template-columns: 1fr; }
+  .xm-hero__stage { width: min(88%, 400px); order: -1; margin-bottom: -4%; }
+  .xm-hero__bunting { --rope: 28px; margin-left: 0; }
+}
+@media (max-width: 520px) {
+  .xm-hero__lede { font-size: 15px; }
+  .xm-day { width: 46px; height: 58px; }
+  .xm-day b { font-size: 18px; }
+  .xm-hero__seal { right: 0; top: 4%; }
+}

@@ -33,6 +33,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { keys } from '@/data/keys';
 import { cartTotals } from '@/data/cart';
+import { effectivePrice, isOnlineOnly, salePriceOf, useActivePromotion } from '@/data/promotions';
 import {
   ImeiChooser,
   colourOfUnits,
@@ -96,6 +97,12 @@ export default function Pos() {
 
   const totals = useMemo(() => cartTotals(lines, toNumber(discount)), [lines, discount]);
 
+  // A sale that runs in store too (Christmas, not online-only Black Friday)
+  // rings up at its sale price. A ?preview= look never changes a price.
+  const activePromotion = useActivePromotion();
+  const tillPromotion =
+    activePromotion && !activePromotion.preview && !isOnlineOnly(activePromotion) ? activePromotion : null;
+
   // Which serials are on the shelf for what is in the cart, and which lines
   // still have not said which handset is leaving.
   const { units: unitPools, loading: unitsLoading } = useAvailableUnits(lines);
@@ -147,7 +154,7 @@ export default function Pos() {
           product_id: product.id,
           name: product.name,
           sku: product.sku,
-          price: Number(product.price) || 0,
+          price: service ? Number(product.price) || 0 : effectivePrice(product, tillPromotion),
           // Stamped at the moment of sale. Profit reporting must value a sale
           // at what the unit cost us then, not what a replacement costs today.
           cost_price: Number(product.cost_price) || 0,
@@ -362,7 +369,14 @@ export default function Pos() {
                         {product.name}
                       </span>
                       <span className="tabular mt-1 font-display text-base font-bold text-brand-700">
-                        {money(product.price)}
+                        {salePriceOf(product, tillPromotion) !== null ? (
+                          <>
+                            {money(salePriceOf(product, tillPromotion)!)}{' '}
+                            <s className="text-xs font-medium text-ink-subtle">{money(product.price)}</s>
+                          </>
+                        ) : (
+                          money(product.price)
+                        )}
                       </span>
                       <span className="mt-1.5">
                         {isServiceCategory(product.category) ? (

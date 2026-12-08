@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowRight, ArrowUpRight, MapPin, ShieldCheck, Truck, Wallet, Wrench } from 'lucide-react';
 import { useCatalog, useFacets } from '@/data/products';
-import { isPromoItem, useActivePromotion, useUpcomingPromotion } from '@/data/promotions';
+import { isOnlineOnly, isPromoItem, promoWhere, useActivePromotion, useUpcomingPromotion } from '@/data/promotions';
 import { SHOP_CATEGORIES } from '@/lib/constants';
 import { STORE } from '@/lib/constants';
 import { money } from '@/lib/format';
@@ -10,6 +10,7 @@ import { useParallax, useReveal, useSpecular } from '@/ui/effects';
 import { ProductCard, ProductCardSkeleton } from '../components/ProductCard';
 import { ChipRail } from '../components/ChipRail';
 import { BlackFridayHero } from '../components/BlackFridayHero';
+import { ChristmasHero } from '../components/ChristmasHero';
 import { promoDates } from '../components/Header';
 import { useSeo } from '../seo';
 
@@ -46,6 +47,8 @@ export default function Home() {
     <div ref={revealRoot} className="coast-home">
       {heroPromotion?.theme === 'black-friday' ? (
         <BlackFridayHero promotion={heroPromotion} deals={dealList} upcoming={!promotion} />
+      ) : heroPromotion?.theme === 'christmas' ? (
+        <ChristmasHero promotion={heroPromotion} deals={dealList} upcoming={!promotion} />
       ) : (
       <section className="coast-hero" aria-labelledby="coast-hero-title">
         <div ref={heroRef} data-hero className="coast-hero-scene" aria-hidden="true">
@@ -57,7 +60,7 @@ export default function Home() {
             <>
               <p className="coast-eyebrow reveal"><span className="coast-live-dot" /> {promotion.name} · {promoDates(promotion.startsOn, promotion.endsOn)}</p>
               <h1 id="coast-hero-title" className="reveal" data-reveal-index="1">{promotion.name}<br /><span>deals.</span></h1>
-              <p className="coast-hero-copy reveal" data-reveal-index="2">Selected phones and accessories at special online-only prices. Order here, then collect at Pelican Mall or have it delivered. {promoDates(promotion.startsOn, promotion.endsOn)} only, while stock lasts.</p>
+              <p className="coast-hero-copy reveal" data-reveal-index="2">Selected phones and accessories at special {promoWhere(promotion)} prices. Order here, then collect at Pelican Mall or have it delivered. {promoDates(promotion.startsOn, promotion.endsOn)} only, while stock lasts.</p>
               <div className="coast-hero-actions reveal" data-reveal-index="3">
                 <Link to="/shop?deals=1" className="coast-button">Shop the deals <ArrowUpRight aria-hidden size={18} /></Link>
                 <Link to="/shop/phones" className="coast-text-link">All phones <ArrowRight aria-hidden size={17} /></Link>
@@ -97,7 +100,7 @@ export default function Home() {
       {promotion && dealList.length > 0 && (
         <section id="deals" className="coast-container coast-stock-section coast-deals-section" aria-labelledby="coast-deals-title">
           <div className="coast-section-heading reveal">
-            <div><p className="coast-eyebrow">{promotion.name} · {promoDates(promotion.startsOn, promotion.endsOn)}</p><h2 id="coast-deals-title">This week’s deals.</h2><p>Online-only prices and packages on selected stock. When it’s gone, it’s gone.</p></div>
+            <div><p className="coast-eyebrow">{promotion.name} · {promoDates(promotion.startsOn, promotion.endsOn)}</p><h2 id="coast-deals-title">This week’s deals.</h2><p>{isOnlineOnly(promotion) ? 'Online-only prices and packages on selected stock.' : 'Sale prices in store and online on selected stock.'} When it’s gone, it’s gone.</p></div>
             <Link to="/shop?deals=1" className="coast-text-link">All deals <ArrowUpRight aria-hidden size={18} /></Link>
           </div>
           <div className="coast-home-products grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">

@@ -167,3 +167,126 @@
   border-left: 4px solid #9bbb31; background: rgb(187 219 69 / .18);
   color: rgb(var(--c-ink)); font-size: 14px;
 }
+
+/*
+ * Christmas: the shop's own coast, dressed for a summer Christmas. Lagoon
+ * green frame, flamingo pink for prices and calls to action, sand gold for
+ * the stars. Sale cards become lagoon blocks edged in gold. Christmas prices
+ * apply in store too, so nothing here says "online only".
+ * The home hero has its own stylesheet (components/christmas-hero.css).
+ */
+.coastline-shop[data-promo='christmas'] {
+  --xm-lagoon: #0f3d3a;
+  --xm-deep: #072523;
+  --xm-flamingo: #ff6f91;
+  --xm-flamingo-deep: #e2456c;
+  --xm-gold: #f2c14e;
+  --xm-gold-soft: #f7d98b;
+  --xm-foam: #f3faf6;
+  --c-brand-400: 30 92 86;
+  --c-brand-500: 15 61 58;
+  --c-brand-600: 11 48 45;
+  --c-brand-700: 8 40 38;
+  --c-brand-800: 7 37 35;
+  --coast-forest: #0f3d3a;
+}
+
+/* Strip above the header, and its countdown version before the sale. */
+.coastline-shop[data-promo='christmas'] .coast-utility,
+.coastline-shop:has(.xm-hero--soon) .coast-utility { background: var(--xm-lagoon, #0f3d3a); color: #f3faf6; }
+.coastline-shop[data-promo='christmas'] .coast-utility .coast-live-dot,
+.coastline-shop:has(.xm-hero--soon) .coast-utility .coast-live-dot { background: #f2c14e; box-shadow: 0 0 0 3px rgb(242 193 78 / .25); }
+.coastline-shop[data-promo='christmas'] .coast-utility-promo strong,
+.coastline-shop:has(.xm-hero--soon) .coast-utility-promo strong { color: #f2c14e; }
+.coastline-shop[data-promo='christmas'] .coast-utility a,
+.coastline-shop:has(.xm-hero--soon) .coast-utility a { color: #ff9fb5; font-weight: 700; }
+
+/* Header actions. */
+.coastline-shop[data-promo='christmas'] .coast-search > button { background: var(--xm-lagoon); color: var(--xm-gold); }
+.coastline-shop[data-promo='christmas'] .coast-search > button:hover { background: var(--xm-deep); }
+.coastline-shop[data-promo='christmas'] .coast-count { background: var(--xm-flamingo); color: #fff; }
+.coastline-shop[data-promo='christmas'] .coast-category-inner nav a::after { background: var(--xm-flamingo); }
+
+/* Buttons. */
+.coastline-shop[data-promo='christmas'] .coast-button { background: var(--xm-lagoon); }
+.coastline-shop[data-promo='christmas'] .coast-button:hover { background: var(--xm-deep); box-shadow: 0 14px 28px -17px var(--xm-deep); }
+.coastline-shop[data-promo='christmas'] .coast-product__action:not(:disabled),
+.coastline-shop[data-promo='christmas'] .coast-detail__add { background: var(--xm-lagoon); color: #fff; box-shadow: none; }
+.coastline-shop[data-promo='christmas'] .coast-product__action:not(:disabled):hover,
+.coastline-shop[data-promo='christmas'] .coast-detail__add:hover { background: var(--xm-deep); }
+.coastline-shop[data-promo='christmas'] .coast-chip[aria-current] { background: var(--xm-lagoon); border-color: var(--xm-lagoon); }
+.coastline-shop[data-promo='christmas'] .coast-repair-actions .coast-repair-call { background: var(--xm-lagoon); }
+
+/* Prices: the old one struck through in flamingo, the new one in gold on lagoon. */
+.coastline-shop[data-promo='christmas'] .coast-price__now { color: var(--xm-flamingo-deep); }
+.coastline-shop[data-promo='christmas'] .coast-price__was { color: #8aa39e; text-decoration-color: var(--xm-flamingo); }
+.coastline-shop[data-promo='christmas'] .coast-price__off { background: var(--xm-flamingo); }
+.coastline-shop[data-promo='christmas'] .coast-product__deal-badge { background: var(--xm-gold); color: var(--xm-deep); }
+.coastline-shop[data-promo='christmas'] .coast-product__deal-badge::before { content: '✦ '; }
+
+/* Sale items: lagoon blocks edged in gold. */
+.coastline-shop[data-promo='christmas'] .coast-product.coast-product--deal {
+  background: linear-gradient(170deg, var(--xm-lagoon), var(--xm-deep));
+  border: 1.5px solid rgb(242 193 78 / .75);
+  box-shadow: 0 0 0 4px rgb(242 193 78 / .12), 0 18px 36px -20px rgb(7 37 35 / .8);
+}
+.coastline-shop[data-promo='christmas'] .coast-product.coast-product--deal .coast-product__brand { color: #a8c7c0; }
+.coastline-shop[data-promo='christmas'] .coast-product.coast-product--deal .coast-product__name,
+.coastline-shop[data-promo='christmas'] .coast-product.coast-product--deal .coast-product__name a { color: var(--xm-foam); }
+.coastline-shop[data-promo='christmas'] .coast-product.coast-product--deal .coast-product__price,
+.coastline-shop[data-promo='christmas'] .coast-product.coast-product--deal .coast-price__now { color: var(--xm-gold); }
+.coastline-shop[data-promo='christmas'] .coast-product.coast-product--deal .coast-price__was { color: #ff9fb5; }
+.coastline-shop[data-promo='christmas'] .coast-product.coast-product--deal .coast-product__stock > * {
+  background: rgb(255 255 255 / .1); border-color: rgb(255 255 255 / .16); color: #dcebe6;
+}
+.coastline-shop[data-promo='christmas'] .coast-product.coast-product--deal .coast-product__action:not(:disabled) { background: var(--xm-flamingo); color: #fff; font-weight: 800; }
+.coastline-shop[data-promo='christmas'] .coast-product.coast-product--deal .coast-product__action:not(:disabled):hover { background: var(--xm-flamingo-deep); }
+.coastline-shop[data-promo='christmas'] .coast-product__deal-note {
+  border-color: rgb(242 193 78 / .45); background: rgb(242 193 78 / .14); color: var(--xm-gold-soft);
+}
+.coastline-shop[data-promo='christmas'] .coast-product--deal .coast-product__order-badge { background: var(--xm-deep); color: var(--xm-gold); border-color: var(--xm-gold); }
+@media (hover: hover) {
+  .coastline-shop[data-promo='christmas'] .coast-product.coast-product--deal:hover {
+    border-color: var(--xm-gold);
+    box-shadow: 0 0 0 5px rgb(242 193 78 / .2), 0 24px 44px -20px rgb(7 37 35 / .9);
+  }
+}
+
+/* Product page. */
+.coastline-shop[data-promo='christmas'] .coast-detail__deal-tag { background: var(--xm-gold); color: var(--xm-deep); }
+.coastline-shop[data-promo='christmas'] .coast-detail__deal-tag::before { content: '✦ '; }
+.coastline-shop[data-promo='christmas'] .coast-detail__pricing--deal {
+  background: linear-gradient(170deg, var(--xm-lagoon), var(--xm-deep));
+  border-color: rgb(242 193 78 / .75); box-shadow: 0 0 0 4px rgb(242 193 78 / .12);
+}
+.coastline-shop[data-promo='christmas'] .coast-detail__pricing--deal > p,
+.coastline-shop[data-promo='christmas'] .coast-detail__pricing--deal .coast-price__now { color: var(--xm-gold); }
+.coastline-shop[data-promo='christmas'] .coast-detail__pricing--deal .coast-price__was { color: #ff9fb5; }
+.coastline-shop[data-promo='christmas'] .coast-detail__deal-note { border-left-color: var(--xm-gold); background: rgb(242 193 78 / .16); }
+
+/* The sale filter. */
+.coastline-shop[data-promo='christmas'] .coast-deals-toggle {
+  border-color: var(--xm-gold); background: var(--xm-lagoon); color: var(--xm-gold);
+  box-shadow: 0 10px 24px -14px rgb(15 61 58 / .9);
+}
+.coastline-shop[data-promo='christmas'] .coast-deals-toggle[aria-pressed='true'] { background: var(--xm-gold); color: var(--xm-deep); }
+.coastline-shop[data-promo='christmas'] .coast-deals-toggle:focus-visible { outline-color: var(--xm-gold); }
+.coastline-shop[data-promo='christmas'] .coast-chip.coast-chip--deal:not([aria-current]) { background: var(--xm-gold); color: var(--xm-deep); border-color: var(--xm-gold); }
+.coastline-shop[data-promo='christmas'] .coast-chip.coast-chip--deal[aria-current] {
+  background: var(--xm-lagoon); color: var(--xm-gold); border-color: var(--xm-lagoon); box-shadow: 0 0 0 2px var(--xm-gold);
+}
+.coastline-shop[data-promo='christmas'] .coast-deals-soon { border-left-color: var(--xm-gold); background: rgb(242 193 78 / .18); }
+
+/* Home deals shelf. */
+.coastline-shop[data-promo='christmas'] .coast-deals-section .coast-section-heading h2::after {
+  content: ''; display: block; width: 52px; height: 4px; margin-top: 14px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--xm-flamingo) 0 50%, var(--xm-gold) 50% 100%);
+}
+
+/* Footer and the dark panels. */
+.coastline-shop[data-promo='christmas'] .coast-footer { background: var(--xm-deep); }
+.coastline-shop[data-promo='christmas'] .coast-footer .coast-live-dot { background: var(--xm-gold); }
+.coastline-shop[data-promo='christmas'] .coast-laybuy { background: var(--xm-lagoon); }
+.coastline-shop[data-promo='christmas'] .coast-laybuy-orbits i:first-child::after { background: var(--xm-gold); box-shadow: 0 0 30px rgb(242 193 78 / .5); }
+.coastline-shop[data-promo='christmas'] .coast-auth-card::before { background: var(--xm-flamingo); }
+.coastline-shop[data-promo='christmas'] ::selection { background: var(--xm-flamingo); color: #fff; }
