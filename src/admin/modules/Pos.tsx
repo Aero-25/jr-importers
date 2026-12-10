@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Banknote,
+  Gift,
   Lock,
   Minus,
   Plus,
@@ -33,7 +34,13 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { keys } from '@/data/keys';
 import { cartTotals } from '@/data/cart';
-import { effectivePrice, isOnlineOnly, salePriceOf, useActivePromotion } from '@/data/promotions';
+import {
+  dealNoteOf,
+  effectivePrice,
+  isOnlineOnly,
+  salePriceOf,
+  useActivePromotion,
+} from '@/data/promotions';
 import {
   ImeiChooser,
   colourOfUnits,
@@ -81,6 +88,12 @@ export default function Pos() {
   const [term, setTerm] = useState('');
   const [lines, setLines] = useState<LineItem[]>([]);
   const [discount, setDiscount] = useState('');
+  // A deal that comes with something free ("Free earphones with every
+  // tablet"). The gift is not a line on the sale, so nothing else would tell
+  // the cashier to hand it over: the till stops and says so, and the note
+  // stays under the line until the sale is done.
+  const [giftPrompt, setGiftPrompt] = useState<{ product: string; note: string } | null>(null);
+  const [giftNotes, setGiftNotes] = useState<Record<number, string>>({});
 
   const searchRef = useRef<HTMLInputElement>(null);
   // On-hand stock at the moment each product was added, so the + button can
@@ -113,9 +126,11 @@ export default function Pos() {
   );
 
   // The till is a keyboard-first surface; focus belongs in the scan box.
+  // While the gift reminder is up the focus stays on it, so the next scan
+  // cannot slip past an unread reminder.
   useEffect(() => {
-    searchRef.current?.focus();
-  }, [lines.length]);
+    if (!giftPrompt) searchRef.current?.focus();
+  }, [lines.length, giftPrompt]);
 
   // A hardware scanner types the code then Enter; an exact hit is added
   // straight away so scanning never needs a second keystroke.
@@ -137,6 +152,15 @@ export default function Pos() {
       return;
     }
     if (!service && product.id != null) stockCaps.current[product.id] = product.stock;
+
+    const giftNote = service ? null : dealNoteOf(product, tillPromotion);
+    const inCart = lines.find((l) => l.product_id === product.id);
+    if (giftNote && product.id != null && (!inCart || inCart.quantity < product.stock)) {
+      const id = product.id;
+      setGiftNotes((current) => ({ ...current, [id]: giftNote }));
+      setGiftPrompt({ product: product.name, note: giftNote });
+    }
+
     setLines((current) => {
       const existing = current.find((l) => l.product_id === product.id);
       if (existing) {
@@ -194,6 +218,7 @@ export default function Pos() {
   function clearSale() {
     setLines([]);
     setDiscount('');
+    setGiftNotes({});
   }
 
   async function finalise(
@@ -447,6 +472,15 @@ export default function Pos() {
                               {money(line.price)} each
                             </p>
                           )}
+                          {line.product_id != null && giftNotes[line.product_id] && (
+                            <p className="mt-0.5 flex items-start gap-1 text-xs font-medium text-success">
+                              <Gift className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
+                              <span className="min-w-0">
+                                {giftNotes[line.product_id]}
+                                {line.quantity > 1 ? ` (× ${line.quantity})` : ''}
+                              </span>
+                            </p>
+                          )}
                         </div>
                         <div className="flex items-center gap-0.5">
                           <IconButton
@@ -588,6 +622,25 @@ export default function Pos() {
           shift={closingShift}
           closedBy={cashier}
         />
+      )}
+
+      {giftPrompt && (
+        <Modal
+          open
+          onClose={() => setGiftPrompt(null)}
+          title="Free gift with this item"
+          description={giftPrompt.product}
+          size="sm"
+          footer={
+            <Button onClick={() => setGiftPrompt(null)} data-autofocus>
+              Got it
+            </Button>
+          }
+        >
+          <Notice tone="success" title={giftPrompt.note}>
+            Hand it over with the item. It is free, so it is not rung up.
+          </Notice>
+        </Modal>
       )}
 
       <TenderDialog
