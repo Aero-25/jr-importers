@@ -80,14 +80,24 @@ test('ringing up an item with a free gift stops the till to say so', async ({ pa
   await expect(page.getByRole('button', { name: /^Pay / })).toContainText(/2.999/);
 });
 
-test('a scanned item with a free gift gets the same reminder', async ({ page }) => {
+test('a scanned item gets the reminder, and the next scan cannot dismiss it', async ({ page }) => {
   await mockTill(page, { sale: true });
   await page.goto('/admin/#/pos');
   await page.getByPlaceholder('Barcode, SKU, or product name…').fill('ULE-A9K-128');
 
   const reminder = page.getByRole('dialog', { name: 'Free gift with this item' });
+  const gotIt = reminder.getByRole('button', { name: 'Got it' });
   await expect(reminder).toBeVisible();
-  // A scanner ends every code with Enter: that acknowledges the reminder.
+  await expect(gotIt).toBeFocused();
+
+  // A scanner types the next code and ends it with Enter. That Enter lands
+  // on the reminder's button; it must not close a reminder nobody has read.
+  await page.keyboard.type('6001234567890');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(500);
+  await expect(reminder).toBeVisible();
+
+  // Enter on its own is the cashier acknowledging it.
   await page.keyboard.press('Enter');
   await expect(reminder).toBeHidden();
 });

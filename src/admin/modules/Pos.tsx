@@ -132,6 +132,24 @@ export default function Pos() {
     if (!giftPrompt) searchRef.current?.focus();
   }, [lines.length, giftPrompt]);
 
+  // A scanner is a keyboard: scanning the next item while the gift reminder
+  // is up would type at its button and the closing Enter would dismiss it
+  // unread, with that item never added. Enter straight after typed characters
+  // is a scan, not a person, so it is ignored and the reminder stays.
+  useEffect(() => {
+    if (!giftPrompt) return;
+    let lastTyped = -Infinity;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key.length === 1) lastTyped = event.timeStamp;
+      else if (event.key === 'Enter' && event.timeStamp - lastTyped < 300) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }
+    document.addEventListener('keydown', onKeyDown, true);
+    return () => document.removeEventListener('keydown', onKeyDown, true);
+  }, [giftPrompt]);
+
   // A hardware scanner types the code then Enter; an exact hit is added
   // straight away so scanning never needs a second keystroke.
   useEffect(() => {
