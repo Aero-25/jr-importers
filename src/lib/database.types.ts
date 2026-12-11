@@ -65,6 +65,17 @@ export type LaybyPayment = {
   by?: string | null;
 }
 
+/** Goods handed over at the till and drawn from a layby (tender "Layby"). */
+export type LaybyCollection = {
+  order_id: string;
+  invoice_number: string | null;
+  amount: number;
+  date: string;
+  /** The names of what was rung up, comma-separated. */
+  items?: string | null;
+  till_shift_id?: number | null;
+}
+
 /** One counted line in a stock take. */
 export type StockTakeItem = {
   product_id: number;
@@ -820,7 +831,12 @@ export type LaybyRow = {
   deposit_amount: number;
   paid_amount: number;
   balance_amount: number;
+  /** Goods handed over so far, at the price they were invoiced at. */
+  collected_amount: number;
+  /** Paid in, less collected: money still held for goods not yet taken. */
+  held_amount: number;
   payments: LaybyPayment[];
+  collections: LaybyCollection[];
   status: string;
   due_date: string | null;
   notes: string | null;

@@ -29,6 +29,8 @@ export type FieldType =
   | 'jobcard'
   /** Layby instalment history, with a control to take the next payment. */
   | 'payments'
+  /** Goods handed over against a layby at the till. Written by the database. */
+  | 'collections'
   /** Evidence photographs, uploaded to storage and kept as an array of URLs. */
   | 'photos'
   /** Products a coupon is limited to. Empty means the whole catalogue. */
@@ -505,6 +507,10 @@ export const RECORD_SPECS: Record<string, RecordSpec> = {
       money('total_amount', 'Total', { inList: true }),
       money('deposit_amount', 'Deposit'),
       money('paid_amount', 'Paid', { inList: true }),
+      // Written by the database when a till sale is paid by "Layby": what has
+      // been handed over, and what is still held for goods not yet taken.
+      money('collected_amount', 'Collected', { inList: true, computed: true }),
+      money('held_amount', 'Held', { inList: true, computed: true }),
       money('balance_amount', 'Balance', { inList: true }),
       { key: 'due_date', label: 'Due', type: 'date', secondary: true, inList: true },
       { key: 'status', label: 'Status', type: 'select', options: LAYBY_STATUSES, inList: true },
@@ -515,6 +521,12 @@ export const RECORD_SPECS: Record<string, RecordSpec> = {
         type: 'payments',
         wide: true,
         hint: 'Money taken against this layby. Each payment lands on the open shift cash-up as it is recorded.',
+      },
+      {
+        key: 'collections',
+        label: 'Collected',
+        type: 'collections',
+        wide: true,
       },
     ],
   },

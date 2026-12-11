@@ -35,6 +35,37 @@ export function useMyLaybys(userId: string | null | undefined) {
   });
 }
 
+/** The fields the till needs to say which layby a sale will come off. */
+export type LaybyForSale = Pick<
+  LaybyRow,
+  'id' | 'layby_number' | 'status' | 'items' | 'paid_amount' | 'held_amount' | 'created_at'
+>;
+
+/**
+ * The layby a till sale paid by "Layby" will be drawn from.
+ *
+ * The database decides (layby_sync_order); this is the same rule, so the
+ * cashier is shown the layby the sale will actually land on: one holding the
+ * goods being rung up, then one with money still held, then the oldest.
+ */
+export function laybyForSale(laybys: LaybyForSale[], productIds: number[]): LaybyForSale | null {
+  const open = laybys.filter((l) => ['active', 'completed'].includes(String(l.status ?? '').toLowerCase()));
+  const holdsGoods = (l: LaybyForSale) =>
+    (l.items ?? []).some(
+      (item) =>
+        item.product_id != null &&
+        productIds.includes(item.product_id) &&
+        !(item as { collected?: boolean }).collected,
+    );
+  const rank = (l: LaybyForSale) =>
+    (holdsGoods(l) ? 0 : 2) + (Number(l.held_amount) > 0.005 ? 0 : 1);
+  return (
+    [...open].sort(
+      (a, b) => rank(a) - rank(b) || String(a.created_at).localeCompare(String(b.created_at)),
+    )[0] ?? null
+  );
+}
+
 interface RpcReply {
   ok: boolean;
   message?: string;

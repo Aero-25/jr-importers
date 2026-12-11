@@ -420,6 +420,7 @@ function RecordDialog({
         field.type === 'readonly' ||
         field.type === 'record' ||
         field.type === 'payments' ||
+        field.type === 'collections' ||
         field.computed
       )
         continue;
@@ -764,6 +765,9 @@ function FieldControl({
     case 'payments':
       return <LaybyPayments laybyId={recordId ?? null} payments={value} disabled={disabled} />;
 
+    case 'collections':
+      return <LaybyCollections collections={value} />;
+
     case 'productScope':
       return (
         <ProductScopeField
@@ -895,6 +899,56 @@ function FieldControl({
         />
       );
   }
+}
+
+/**
+ * What has been handed over against a layby.
+ *
+ * Nothing here is typed. Ringing the goods up at the till and choosing the
+ * "Layby" tender is the collection: the database writes it onto the
+ * customer's layby when the sale lands, so the record and the invoice cannot
+ * disagree about what left the shop.
+ */
+function LaybyCollections({ collections }: { collections: unknown }) {
+  const history = Array.isArray(collections) ? (collections as Array<Record<string, unknown>>) : [];
+  const collected = history.reduce((n, c) => n + (Number(c.amount) || 0), 0);
+
+  return (
+    <div className="sm:col-span-2">
+      <p className="text-xs font-medium uppercase tracking-wide text-ink-muted">
+        Collected
+        {history.length > 0 && (
+          <span className="ml-2 font-normal normal-case tracking-normal text-ink-subtle">
+            {money(collected)} handed over
+          </span>
+        )}
+      </p>
+
+      {history.length > 0 ? (
+        <ul className="mt-2 divide-y divide-hairline rounded-lg border border-hairline text-sm">
+          {history.map((collection, index) => (
+            <li key={index} className="flex items-center gap-3 px-3 py-1.5">
+              <span className="tabular w-24 font-medium text-ink">
+                {money(Number(collection.amount) || 0)}
+              </span>
+              <span className="min-w-0 truncate text-xs text-ink-muted">
+                {String(collection.items ?? '—')}
+              </span>
+              <span className="ml-auto shrink-0 text-xs text-ink-subtle">
+                {collection.date ? formatDateTime(String(collection.date)) : '—'}
+                {collection.invoice_number ? ` · ${String(collection.invoice_number)}` : ''}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-1 text-xs text-ink-subtle">
+          Nothing handed over yet. When the customer collects, ring the goods up at the till and
+          choose Layby as the payment method: it comes off this layby by itself.
+        </p>
+      )}
+    </div>
+  );
 }
 
 /**

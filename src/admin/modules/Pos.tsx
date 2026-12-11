@@ -34,6 +34,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { keys } from '@/data/keys';
 import { cartTotals } from '@/data/cart';
+import { laybyForSale, type LaybyForSale } from '@/data/laybys';
 import {
   dealNoteOf,
   effectivePrice,
@@ -665,6 +666,7 @@ export default function Pos() {
         open={tenderOpen}
         onClose={() => setTenderOpen(false)}
         total={totals.total}
+        productIds={lines.flatMap((l) => (l.product_id != null ? [l.product_id] : []))}
         onConfirm={finalise}
         busy={selling}
       />
@@ -900,12 +902,15 @@ function TenderDialog({
   open,
   onClose,
   total,
+  productIds,
   onConfirm,
   busy,
 }: {
   open: boolean;
   onClose: () => void;
   total: number;
+  /** What is being rung up, to find the layby holding these goods. */
+  productIds: number[];
   onConfirm: (
     method: string,
     tendered: number,
@@ -978,6 +983,30 @@ function TenderDialog({
   // Hold "Complete sale" until the lookup lands: confirming against a
   // half-finished search would open a duplicate account for a known number.
   const accountLookupPending = mode === 'account' && digits.length >= 6 && account.isLoading;
+
+  // Paid by "Layby" means the customer is collecting what they paid off. The
+  // database takes the sale off their layby when it lands; this tells the
+  // cashier which layby that will be, and says so before the goods leave when
+  // the money held does not cover them. The tender used to be a label only,
+  // and a layby went on holding money for a phone that had already gone.
+  const laybyTender = !split && method === 'Layby';
+  const customerLaybys = useQuery({
+    queryKey: keys.list('laybys', { customer: matched?.id ?? '' }),
+    enabled: laybyTender && mode === 'account' && Boolean(matched?.id),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('laybys')
+        .select('id, layby_number, status, items, paid_amount, held_amount, created_at')
+        .eq('customer_id', matched!.id)
+        .order('created_at', { ascending: true });
+      if (error) throw new Error(error.message);
+      return (data ?? []) as unknown as LaybyForSale[];
+    },
+  });
+  const layby = laybyForSale(customerLaybys.data ?? [], productIds);
+  const laybyHeld = round2(Number(layby?.held_amount ?? 0));
+  // A walk-in has no account, so there is no layby the sale could come off.
+  const laybyNeedsAccount = laybyTender && mode === 'walkin';
 
   async function confirm() {
     // The method the sale is booked under, and how the money was tendered.
@@ -1052,7 +1081,7 @@ function TenderDialog({
           <Button
             variant="success"
             loading={busy}
-            disabled={short || methodMissing || accountIncomplete || accountLookupPending}
+            disabled={short || methodMissing || accountIncomplete || accountLookupPending || laybyNeedsAccount}
             title={split && !splitValid ? `${money(Math.abs(remaining))} ${remaining > 0 ? 'still to allocate' : 'over the total'}` : undefined}
             onClick={() => void confirm()}
           >
@@ -1157,6 +1186,38 @@ function TenderDialog({
             </p>
           )}
         </div>
+
+        {laybyNeedsAccount && (
+          <Notice tone="warn" title="A layby sale needs the customer's account">
+            Choose Account sale and enter the customer's number, so this comes off their layby.
+          </Notice>
+        )}
+        {laybyTender && mode === 'account' && matched && (
+          customerLaybys.isLoading ? (
+            <p className="text-xs text-ink-muted">Looking for the layby…</p>
+          ) : customerLaybys.isError ? (
+            <Notice tone="info" title="Could not check the layby">
+              No line to the server. The sale will come off the customer's layby when it posts.
+            </Notice>
+          ) : !layby ? (
+            <Notice tone="warn" title="No layby on this account">
+              The sale will be booked as Layby, but there is no layby for it to come off. Check the
+              customer's number, or load the layby first.
+            </Notice>
+          ) : laybyHeld + 0.005 >= total ? (
+            <Notice tone="success" title={`Comes off ${layby.layby_number ?? 'the layby'}`}>
+              {money(laybyHeld)} held · {money(round2(laybyHeld - total))} left after this sale.
+            </Notice>
+          ) : (
+            <Notice
+              tone="warn"
+              title={`${layby.layby_number ?? 'The layby'} holds only ${money(laybyHeld)}`}
+            >
+              This sale is {money(total)}, so {money(round2(total - laybyHeld))} is not paid yet.
+              Take it as a layby payment first (Laybys, open the layby, Record payment).
+            </Notice>
+          )
+        )}
 
         {split && (
           <div className="space-y-2 rounded-xl border border-hairline p-3">
