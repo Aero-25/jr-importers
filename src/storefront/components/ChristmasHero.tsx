@@ -143,7 +143,7 @@ export function ChristmasHero({
           <p className="xm-hero__lede">
             {upcoming
               ? `Christmas prices on phones, tablets and gifts start ${startDay} ${month}, at Pelican Mall and on this website. Lay-by it now and have it under the tree.`
-              : 'Christmas prices on phones, tablets and gifts, at Pelican Mall and on this website. Buy it in the shop, collect it, or have it delivered anywhere in Namibia. While stock lasts.'}
+              : 'Christmas prices on phones, tablets and gifts, at Pelican Mall and on this website. Buy it in the shop, collect it, or have it delivered anywhere in Namibia. While stock lasts. Laybuys are at the normal price.'}
           </p>
 
           <div

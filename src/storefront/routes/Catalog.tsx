@@ -170,7 +170,8 @@ export default function Catalog() {
           ) : (
             <>
               <strong>{promotion!.name} prices apply in store and online.</strong> Order here and collect at
-              Pelican Mall, have it delivered, or come and see us. While stock lasts.
+              Pelican Mall, have it delivered, or come and see us. While stock lasts. Not on laybuys:
+              a laybuy is at the normal price.
             </>
           )}
         </p>

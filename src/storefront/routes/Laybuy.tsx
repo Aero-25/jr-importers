@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-r
 import { CalendarClock, Lock } from 'lucide-react';
 import { useAuth } from '@/auth/AuthProvider';
 import { useProduct } from '@/data/products';
+import { salePriceOf, useActivePromotion } from '@/data/promotions';
 import {
   LAYBY_TERMS,
   laybyDeposit,
@@ -81,6 +82,7 @@ export function LaybuyStart() {
   const toast = useToast();
   const { user, profile, isAuthenticated } = useAuth();
   const { data: product, isLoading } = useProduct(Number(id));
+  const promotion = useActivePromotion();
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -102,7 +104,9 @@ export function LaybuyStart() {
     return <Navigate to={`/account/sign-in?next=/laybuy/${id}`} replace />;
   }
 
+  // Laybys are at the normal price; a sale price is for buying outright.
   const price = Number(product.price);
+  const sale = salePriceOf(product, promotion?.preview ? null : promotion);
   const deposit = laybyDeposit(price);
   const monthly = laybySuggestedInstalment(price - deposit);
   const color = params.get('color');
@@ -156,10 +160,15 @@ export function LaybuyStart() {
       <Card className="mt-6 p-5">
         <p className="font-display text-lg font-semibold text-ink">{product.name}</p>
         {color && <p className="text-sm text-ink-muted">Colour: {color}</p>}
+        {sale !== null && (
+          <Notice tone="info" className="mt-3" title="Laybys are at the normal price">
+            The sale price of {money(sale)} is for buying outright. Buy it now to pay the sale price.
+          </Notice>
+        )}
 
         <dl className="mt-4 space-y-2 text-sm">
           <div className="flex justify-between">
-            <dt className="text-ink-muted">Price</dt>
+            <dt className="text-ink-muted">{sale !== null ? 'Price (normal price)' : 'Price'}</dt>
             <dd className="tabular text-ink">{money(price)}</dd>
           </div>
           <div className="flex justify-between font-semibold">

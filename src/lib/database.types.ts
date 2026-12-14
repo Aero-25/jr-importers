@@ -38,6 +38,11 @@ export type LineItem = {
   sku?: string | null;
   /** Unit price at the time of sale — never re-read from `products`. */
   price: number;
+  /**
+   * The normal price, when `price` is a sale price. A layby goes back to it:
+   * laybys are always at the normal price.
+   */
+  was_price?: number | null;
   /** Ordered while none were on the shelf; the shop sources the unit. */
   on_order?: boolean;
   /** Unit cost at the time of sale, for margin reporting. Same reasoning. */

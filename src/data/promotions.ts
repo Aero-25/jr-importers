@@ -173,6 +173,21 @@ export function effectivePrice(product: Priced, promotion: ActivePromotion | nul
   return salePriceOf(product, promotion) ?? (Number(product.price) || 0);
 }
 
+/**
+ * Laybys are always at the normal price: a sale price is for buying outright.
+ * Matches "Layby" and "Laybuy", whichever way the method is spelt.
+ */
+export function isLaybyMethod(method: string | null | undefined): boolean {
+  return /^lay\s*-?\s*b/i.test((method ?? '').trim());
+}
+
+/** A sale line put back to its normal price, for a layby. */
+export function atNormalPrice<T extends { price: number; was_price?: number | null }>(line: T): T {
+  const normal = Number(line.was_price);
+  if (!Number.isFinite(normal) || normal <= line.price) return line;
+  return { ...line, price: normal, was_price: null };
+}
+
 /** Sold out on the shelf, but the shop will source one: still buyable. */
 export function isOnOrder(product: Pick<PublicProductRow, 'stock'> & { allow_backorder?: boolean | null }): boolean {
   return Boolean(product.allow_backorder) && product.stock <= 0;

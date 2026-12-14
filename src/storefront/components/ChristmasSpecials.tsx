@@ -83,7 +83,7 @@ export function ChristmasSpecials({ promotion, deals }: { promotion: ActivePromo
             <p className="xm-specials__lede">
               Pick who it’s for. Every price here is a Christmas price, at Pelican Mall and on this website, until{' '}
               {new Date(`${promotion.endsOn}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.
-              When it’s gone, it’s gone.
+              When it’s gone, it’s gone. Laybuys are at the normal price.
             </p>
           </div>
           <nav className="xm-specials__budgets" aria-label="Shop the specials by budget">

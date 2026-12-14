@@ -1,8 +1,9 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Lock, Tag } from 'lucide-react';
 import { useCart, useCartTotals, useLiveCartPrices } from '@/data/cart';
 import { logCouponUsage, usePlaceOrder, useValidateCoupon } from '@/data/orders';
+import { atNormalPrice, isLaybyMethod } from '@/data/promotions';
 import { useAuth } from '@/auth/AuthProvider';
 import { DELIVERY_METHODS } from '@/lib/constants';
 import { money } from '@/lib/format';
@@ -32,7 +33,7 @@ export default function Checkout() {
   const navigate = useNavigate();
   const toast = useToast();
   const { user, profile, isAuthenticated } = useAuth();
-  const { lines, clear } = useCart();
+  const { lines: cartLines, clear } = useCart();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -48,7 +49,13 @@ export default function Checkout() {
   const [discount, setDiscount] = useState(0);
   const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
 
+  // Laybys are at the normal price: the sale price is for buying outright.
+  // Choosing Layby re-prices the order, and the database checks it.
+  const onLayby = isLaybyMethod(paymentMethod);
+  const lines = useMemo(() => (onLayby ? cartLines.map(atNormalPrice) : cartLines), [cartLines, onLayby]);
+  const saleSubtotal = useCartTotals(cartLines).subtotal;
   const totals = useCartTotals(lines, discount);
+  const laybyRepriced = onLayby && totals.subtotal > saleSubtotal + 0.005;
   // Re-prices the lines against the live catalogue (sale prices on or off).
   const live = useLiveCartPrices();
   const hasOnOrder = lines.some((line) => line.on_order);
@@ -114,6 +121,7 @@ export default function Checkout() {
           name: line.name,
           sku: line.sku,
           price: line.price,
+          ...(line.was_price ? { was_price: line.was_price } : {}),
           quantity: line.quantity,
           color: line.color,
           line_total: line.price * line.quantity,
@@ -181,6 +189,12 @@ export default function Checkout() {
       {live.changed > 0 && (
         <Notice tone="info" className="mt-4" title="Prices updated">
           Your order now shows today's prices. Please check the summary before you place it.
+        </Notice>
+      )}
+      {laybyRepriced && (
+        <Notice tone="info" className="mt-4" title="Laybys are at the normal price">
+          Sale prices are for buying outright. On layby this order is {money(totals.subtotal)}
+          {' '}instead of {money(saleSubtotal)}.
         </Notice>
       )}
       {hasOnOrder && (
@@ -273,6 +287,7 @@ export default function Checkout() {
               label="Preferred method"
               className="mt-3"
               value={paymentMethod}
+              hint={laybyRepriced ? 'Laybys are at the normal price.' : undefined}
               onChange={(e) => setPaymentMethod(e.target.value)}
               options={['EFT', 'Card on collection', 'Cash on collection', 'Layby']}
             />

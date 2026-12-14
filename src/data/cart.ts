@@ -14,8 +14,6 @@ export interface CartLine extends LineItem {
   image?: string | null;
   /** Sourced after the sale: none on the shelf when it was added. */
   on_order?: boolean;
-  /** The normal price, when `price` is a sale price. Display only. */
-  was_price?: number | null;
 }
 
 export interface CartTotals {

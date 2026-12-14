@@ -429,6 +429,12 @@ export default function ProductDetail() {
                 {money(laybySuggestedInstalment(Number(product.price) - laybyDeposit(Number(product.price))))}{' '}
                 a month. The phone is reserved for you and handed over once fully paid.
               </p>
+              {sale !== null && (
+                <p className="mt-2 text-sm font-medium text-ink">
+                  Laybys are at the normal price of {money(Number(product.price))}. The sale price is
+                  for buying outright.
+                </p>
+              )}
               <Button
                 variant="secondary"
                 className="mt-3"

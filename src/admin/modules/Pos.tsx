@@ -36,8 +36,10 @@ import { keys } from '@/data/keys';
 import { cartTotals } from '@/data/cart';
 import { laybyForSale, type LaybyForSale } from '@/data/laybys';
 import {
+  atNormalPrice,
   dealNoteOf,
   effectivePrice,
+  isLaybyMethod,
   isOnlineOnly,
   salePriceOf,
   useActivePromotion,
@@ -110,6 +112,10 @@ export default function Pos() {
   const [invoiceFor, setInvoiceFor] = useState<OrderRow | null>(null);
 
   const totals = useMemo(() => cartTotals(lines, toNumber(discount)), [lines, discount]);
+  // Laybys are at the normal price: the sale price is for buying outright. A
+  // sale paid by Layby rings every sale line up at its normal price instead.
+  const laybyLines = useMemo(() => lines.map(atNormalPrice), [lines]);
+  const laybyTotals = useMemo(() => cartTotals(laybyLines, toNumber(discount)), [laybyLines, discount]);
 
   // A sale that runs in store too (Christmas, not online-only Black Friday)
   // rings up at its sale price. A ?preview= look never changes a price.
@@ -180,6 +186,9 @@ export default function Pos() {
       setGiftPrompt({ product: product.name, note: giftNote });
     }
 
+    const normal = Number(product.price) || 0;
+    const price = service ? normal : effectivePrice(product, tillPromotion);
+
     setLines((current) => {
       const existing = current.find((l) => l.product_id === product.id);
       if (existing) {
@@ -197,7 +206,9 @@ export default function Pos() {
           product_id: product.id,
           name: product.name,
           sku: product.sku,
-          price: service ? Number(product.price) || 0 : effectivePrice(product, tillPromotion),
+          price,
+          // Kept so a layby can go back to the normal price.
+          ...(price < normal ? { was_price: normal } : {}),
           // Stamped at the moment of sale. Profit reporting must value a sale
           // at what the unit cost us then, not what a replacement costs today.
           cost_price: Number(product.cost_price) || 0,
@@ -247,9 +258,11 @@ export default function Pos() {
     payments: Tender[] | null = null,
   ) {
     setSelling(true);
+    const onLayby = isLaybyMethod(paymentMethod);
+    const charged = onLayby ? laybyTotals.total : totals.total;
     try {
       const sold = await till.sell({
-        items: lines,
+        items: onLayby ? laybyLines : lines,
         discount: toNumber(discount),
         paymentMethod,
         amountTendered: tendered,
@@ -265,7 +278,7 @@ export default function Pos() {
       if (outcome === 'queued') {
         toast.warn(
           'Saved on this device',
-          `${money(totals.total)} — no line to the server. It will post itself the moment the connection returns.`,
+          `${money(charged)} — no line to the server. It will post itself the moment the connection returns.`,
         );
       } else if (sold.stockConflict) {
         // The customer has paid, so the sale stands, but nothing came off the
@@ -276,7 +289,7 @@ export default function Pos() {
           `${sold.stockConflict} Check the handset or quantity, then tell the manager to correct the stock.`,
         );
       } else {
-        toast.success('Sale complete', money(totals.total));
+        toast.success('Sale complete', money(charged));
       }
       clearSale();
       setTenderOpen(false);
@@ -666,6 +679,7 @@ export default function Pos() {
         open={tenderOpen}
         onClose={() => setTenderOpen(false)}
         total={totals.total}
+        laybyTotal={laybyTotals.total}
         productIds={lines.flatMap((l) => (l.product_id != null ? [l.product_id] : []))}
         onConfirm={finalise}
         busy={selling}
@@ -901,7 +915,8 @@ function PettyCashDialog({
 function TenderDialog({
   open,
   onClose,
-  total,
+  total: saleTotal,
+  laybyTotal,
   productIds,
   onConfirm,
   busy,
@@ -909,6 +924,8 @@ function TenderDialog({
   open: boolean;
   onClose: () => void;
   total: number;
+  /** The same sale at normal prices: laybys never get the sale price. */
+  laybyTotal: number;
   /** What is being rung up, to find the layby holding these goods. */
   productIds: number[];
   onConfirm: (
@@ -933,6 +950,11 @@ function TenderDialog({
     { method: 'Cash', amount: '' },
     { method: 'Card', amount: '' },
   ]);
+  // Paid by "Layby" means the customer is collecting what they paid off, and a
+  // layby is at the normal price: what is due changes with the tender.
+  const laybyTender = !split && method === 'Layby';
+  const total = laybyTender ? laybyTotal : saleTotal;
+  const laybyRepriced = laybyTender && laybyTotal > saleTotal + 0.005;
   const tenderRows = tenders.map((t) => ({ method: t.method, amount: round2(toNumber(t.amount)) }));
   const tenderTotal = round2(tenderRows.reduce((sum, t) => sum + t.amount, 0));
   const remaining = round2(total - tenderTotal);
@@ -984,12 +1006,11 @@ function TenderDialog({
   // half-finished search would open a duplicate account for a known number.
   const accountLookupPending = mode === 'account' && digits.length >= 6 && account.isLoading;
 
-  // Paid by "Layby" means the customer is collecting what they paid off. The
-  // database takes the sale off their layby when it lands; this tells the
-  // cashier which layby that will be, and says so before the goods leave when
-  // the money held does not cover them. The tender used to be a label only,
-  // and a layby went on holding money for a phone that had already gone.
-  const laybyTender = !split && method === 'Layby';
+  // The database takes a Layby sale off the customer's layby when it lands;
+  // this tells the cashier which layby that will be, and says so before the
+  // goods leave when the money held does not cover them. The tender used to
+  // be a label only, and a layby went on holding money for a phone that had
+  // already gone.
   const customerLaybys = useQuery({
     queryKey: keys.list('laybys', { customer: matched?.id ?? '' }),
     enabled: laybyTender && mode === 'account' && Boolean(matched?.id),
@@ -1187,6 +1208,12 @@ function TenderDialog({
           )}
         </div>
 
+        {laybyRepriced && (
+          <Notice tone="info" title="Laybys are at the normal price">
+            This sale is {money(laybyTotal)} at normal prices. The sale price
+            ({money(saleTotal)}) is only for buying outright.
+          </Notice>
+        )}
         {laybyNeedsAccount && (
           <Notice tone="warn" title="A layby sale needs the customer's account">
             Choose Account sale and enter the customer's number, so this comes off their layby.
