@@ -59,7 +59,8 @@ const ITEMS = [
 /** The tab bar. The Dashboard panel repeats some of these labels as shortcuts. */
 const tabs = (page: Page) => page.getByLabel('Bulk pricing', { exact: true });
 
-async function mockConsole(page: Page) {
+async function mockConsole(page: Page, opts: { listStatus?: string } = {}) {
+  const list = { ...LIST, status: opts.listStatus ?? LIST.status };
   const rpcCalls: Array<{ name: string; body: unknown }> = [];
 
   await page.addInitScript(() => {
@@ -131,7 +132,7 @@ async function mockConsole(page: Page) {
         { key: 'bulk_email_body', value: 'Good Morning {name},\n\nPrices attached.' },
       ]);
     }
-    if (tail === 'bulk_price_lists') return reply([LIST]);
+    if (tail === 'bulk_price_lists') return reply([list]);
     if (tail === 'bulk_price_list_items') return reply(ITEMS);
     if (tail === 'customers') {
       // searchParams.get already decodes; decoding again chokes on the %
@@ -244,7 +245,8 @@ test('a line can be dropped from the preview, and one added by hand', async ({ p
 });
 
 test('the pricing table shows the full build-up and sends the markup to the server', async ({ page }) => {
-  const { rpcCalls } = await mockConsole(page);
+  // Only a draft is repriced; a sent or approved list is a record.
+  const { rpcCalls } = await mockConsole(page, { listStatus: 'draft' });
   await page.goto('/admin/#/bulk-pricing');
   await tabs(page).getByRole('button', { name: 'Pricing & markups' }).click();
 
@@ -270,6 +272,23 @@ test('the pricing table shows the full build-up and sends the markup to the serv
   const call = rpcCalls.find((c) => c.name === 'bulk_set_markup')!;
   expect(call.body).toMatchObject({ p_variant_key: 'samsung|a06|64', p_markup: 18 });
   await expect.poll(() => rpcCalls.some((c) => c.name === 'bulk_recalculate')).toBe(true);
+});
+
+test('a sent list keeps its markups, and a new draft can be made from its supplier prices', async ({ page }) => {
+  const { rpcCalls } = await mockConsole(page, { listStatus: 'sent' });
+  await page.goto('/admin/#/bulk-pricing');
+  await tabs(page).getByRole('button', { name: 'Pricing & markups' }).click();
+
+  // The server refuses to reprice a sent list, so the screen doesn't offer to.
+  await expect(page.getByText('This list was sent, so its markups are fixed')).toBeVisible();
+  await expect(page.getByLabel('Markup for Samsung Galaxy A06 64GB')).toBeDisabled();
+  await expect(page.getByRole('checkbox', { name: 'Select Samsung Galaxy A06 64GB' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Reset .* to the default markup/ })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'New draft from these supplier prices' }).click();
+  await expect.poll(() => rpcCalls.find((c) => c.name === 'bulk_generate_list')?.body).toEqual({ p_upload_id: 301 });
+  expect(rpcCalls.some((c) => c.name === 'bulk_set_markup' || c.name === 'bulk_recalculate')).toBe(false);
+  await expect(page.getByText('New draft made')).toBeVisible();
 });
 
 test('recipients can be picked from the customers the shop already has', async ({ page }) => {

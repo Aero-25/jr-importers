@@ -230,6 +230,25 @@ export function useGenerateCatalogueList() {
   });
 }
 
+/**
+ * A new draft for this week from a supplier upload that is already saved.
+ *
+ * A sent or approved list is a record of what went out and is never repriced.
+ * To price again from the same supplier costs, this builds a fresh draft
+ * dated this week, with the markups as they are now.
+ */
+export function useRegenerateList() {
+  const qc = useQueryClient();
+  return useMutation<number, Error, { uploadId: number }>({
+    mutationFn: async ({ uploadId }) => {
+      const { data, error } = await supabase.rpc('bulk_generate_list', { p_upload_id: uploadId });
+      if (error) throw new Error(error.message);
+      return data as unknown as number;
+    },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: BULK }),
+  });
+}
+
 export function usePriceListItems(listId: number | null | undefined) {
   return useQuery<PriceListItem[], Error>({
     queryKey: key('items', listId ?? 0),

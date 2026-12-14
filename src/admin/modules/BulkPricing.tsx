@@ -8,6 +8,7 @@ import {
   Gauge,
   Mail,
   Plus,
+  RefreshCw,
   RotateCcw,
   Send,
   Trash2,
@@ -35,6 +36,7 @@ import {
   usePriceListItems,
   usePriceLists,
   useRecipients,
+  useRegenerateList,
   useRetryFailed,
   useSaveBulkSetting,
   useSaveRecipient,
@@ -677,6 +679,7 @@ function PricingPanel({ brand }: { brand: Brand }) {
   const clearMarkup = useClearMarkup();
   const bulkSet = useBulkSetMarkups();
   const approve = useApproveList();
+  const regenerate = useRegenerateList();
   const toast = useToast();
 
   const [search, setSearch] = useState('');
@@ -696,6 +699,10 @@ function PricingPanel({ brand }: { brand: Brand }) {
   }
 
   const defaultMarkup = Number(current.default_markup);
+  // A sent or approved list is the record of what dealers were quoted. The
+  // server refuses to reprice it, so the screen doesn't offer to.
+  const locked = current.status !== 'draft';
+  const uploadId = current.upload_id;
 
   return (
     <section className="space-y-4">
@@ -709,7 +716,7 @@ function PricingPanel({ brand }: { brand: Brand }) {
               placeholder="A17, S26, Z Fold…"
             />
           </Field>
-          {selected.size > 0 && (
+          {selected.size > 0 && !locked && (
             <div className="flex items-end gap-2 rounded-xl border border-hairline bg-surface px-3 py-2">
               <Field label={`Markup for ${selected.size} selected`}>
                 <Input
@@ -795,6 +802,42 @@ function PricingPanel({ brand }: { brand: Brand }) {
           price came first and the margin shown is worked back from it. Change a price on the
           product itself and rebuild the list.
         </Notice>
+      ) : locked ? (
+        <Notice tone="info" title={`This list was ${current.status === 'sent' ? 'sent' : 'approved'}, so its markups are fixed`}>
+          <p>
+            The list for the week of {formatDate(current.week_start)} is the record of what dealers
+            were quoted, so it can&rsquo;t be repriced. To price again, make a new draft: it is dated
+            this week and uses the markups as they are now. You can change markups on the draft, then
+            approve and send it.
+          </p>
+          <p className="mt-1">
+            For the supplier&rsquo;s newest costs, upload this week&rsquo;s supplier file instead.
+          </p>
+          {uploadId !== null && (
+            <Button
+              className="mt-3"
+              disabled={regenerate.isPending}
+              onClick={() =>
+                regenerate.mutate(
+                  { uploadId },
+                  {
+                    onSuccess: () => {
+                      setSelected(new Set());
+                      toast.success(
+                        'New draft made',
+                        'Set the markups, then approve the list before sending.',
+                      );
+                    },
+                    onError: (e) => toast.error(e.message),
+                  },
+                )
+              }
+            >
+              <RefreshCw className="h-4 w-4" aria-hidden />
+              {regenerate.isPending ? 'Making the draft…' : 'New draft from these supplier prices'}
+            </Button>
+          )}
+        </Notice>
       ) : null}
 
       <p className="text-xs text-ink-subtle">
@@ -828,7 +871,7 @@ function PricingPanel({ brand }: { brand: Brand }) {
                 row={row}
                 listId={current.id}
                 defaultMarkup={defaultMarkup}
-                readOnly={current.pricing_mode === 'shop_price'}
+                readOnly={current.pricing_mode === 'shop_price' || locked}
                 selected={selected.has(row.variant_key)}
                 onSelect={(on) =>
                   setSelected((prev) => {
@@ -1027,6 +1070,7 @@ function MarkupRow({
       <td className="px-3 py-2">
         <Checkbox
           checked={selected}
+          disabled={readOnly}
           onChange={(e) => onSelect(e.target.checked)}
           label={<span className="sr-only">{`Select ${row.display_name}`}</span>}
         />
